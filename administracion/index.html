@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Administración · Baredes Baires</title>
+<!-- Se instala en el celular como app ("Agregar a la pantalla de inicio"): ícono, nombre y pantalla completa -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/administracion/favicon-32.png?v=1">
+<link rel="apple-touch-icon" href="/administracion/apple-touch-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Administración">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Baredes Baires Administración">
+<meta property="og:url" content="https://baredesbaires.github.io/administracion/">
+<meta property="og:image" content="https://baredesbaires.github.io/administracion/icono-512.png?v=1">
+<meta name="theme-color" content="#f3f4f7">
+<style>
+html,body{margin:0;height:100%;background:#f3f4f7}
+iframe{border:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<!-- La ficha administrativa (Apps Script) va adentro de esta página: sin el cartel gris de Google. La sesión (6 meses)
+     se guarda acá, en el celular, y se le pasa a la página. Si se entra con el botón del mail (?t=...), abre la sesión sola. -->
+<iframe id="app" title="Administración" allow="clipboard-write; web-share"></iframe>
+<script>
+var BASE = "https://script.google.com/macros/s/AKfycby7rnqIvkgxMhQQ476fWx9mXhgS1jyS7bMkKe4roQL7KBnwPdxx4rVUu3jQtspAtxLv0Q/exec?app=1";
+var CLAVE = "bb_administracion_sesion";
+function leer(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function guardar(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+function abrir(s, t) {
+  document.getElementById("app").src = BASE + (s ? "&s=" + encodeURIComponent(s) : "") + (t ? "&t=" + encodeURIComponent(t) : "");
+}
+window.addEventListener("message", function (e) {
+  var h = "";
+  try { h = new URL(e.origin).hostname; } catch (err) { return; }
+  if (!/\.googleusercontent\.com$/.test(h) && h !== "script.google.com") return;
+  var d = e.data || {};
+  if (d.tipo === "sesion" && d.token) { guardar(CLAVE, d.token); abrir(d.token); }
+  if (d.tipo === "salir") { guardar(CLAVE, ""); abrir(""); }
+});
+var t = new URLSearchParams(location.search).get("t");
+if (t) history.replaceState(null, "", location.pathname);
+abrir(t ? "" : leer(CLAVE), t);
+</script>
+</body>
+</html>
