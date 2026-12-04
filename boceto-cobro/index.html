@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cobro · boceto</title>
+<link rel="icon" href="../administracion/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#18233a;--muted:#6a7287;--line:#e2e5ec;--soft:#e9ecf3;
+  --debt:#b3261e;--debt-soft:#fbe9e7;--ok:#1e7a46;--ok-soft:#e4f3ea;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:12px}
+header h1{font-family:var(--display);font-size:20px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atras{width:36px;height:36px;margin-left:-8px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.atras[hidden]{display:none}
+.atras:active{background:rgba(255,255,255,.12)}
+.sinred{background:#fff3d6;color:#7a4b00;font-size:14px;font-weight:600;padding:9px 18px;display:none}
+.sinred.on{display:block}
+main{flex:1;padding:16px 16px 120px}
+.pant{display:none}.pant.on{display:block}
+
+/* lista */
+.selgal{width:100%;appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2318233a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;
+  border:1px solid var(--line);border-radius:12px;padding:13px 40px 13px 14px;font:600 16px var(--body);color:var(--ink)}
+.buscar{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:16px var(--body);background:var(--card);color:var(--ink)}
+.avance{margin:16px 2px 10px;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.avance b{color:var(--ink)}
+.fila{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+.fila:active{background:var(--soft)}
+.fila .loc{font-family:var(--display);font-weight:700;font-size:17px;width:62px;flex:none;line-height:1.15}
+.fila .loc small{display:block;font-size:11px;font-family:var(--body);font-weight:700;color:var(--muted);letter-spacing:.04em}
+.fila .inq{flex:1;min-width:0;font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fila .m{font-weight:700;font-size:16px;white-space:nowrap}
+.rojo{color:var(--debt)}.verde{color:var(--ok)}
+.fila.pago{opacity:.75}
+
+/* ficha */
+.cab{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cab .gal{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cab .loc{font-family:var(--display);font-size:28px;font-weight:700;line-height:1.1;margin-top:2px}
+.cab .inq{font-size:16px;font-weight:600;margin-top:8px}
+.cab .tel{font-size:15px;color:var(--muted);margin-top:2px}
+.tit{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 4px 8px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it .c{font-size:16px}
+.it .c small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.it .v{font-weight:700;font-size:16px;white-space:nowrap}
+.it.tot{background:var(--ink);color:#fff}
+.it.tot .c{font-weight:700}.it.tot .v{font-size:19px}
+.vacio{padding:16px;color:var(--muted);font-size:15px}
+.pg{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);width:100%;text-align:left}
+.pg:first-child{border-top:0}
+.pg img{width:74px;height:40px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none}
+.pg .d{flex:1;min-width:0}
+.pg .d b{display:block;font-size:16px}
+.pg .d span{font-size:14px;color:var(--muted)}
+.det{display:none;padding:0 16px 16px;border-top:0}
+.det.on{display:block}
+.det img{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.det .renglon{display:flex;justify-content:space-between;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.det .renglon:last-of-type{border-bottom:0}
+.det .renglon span{color:var(--muted)}
+
+/* botones */
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(to top,var(--bg) 70%,rgba(243,244,247,0));padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.pie .in{max-width:448px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;background:var(--ink);color:#fff;border-radius:14px;padding:16px;font-weight:700;font-size:17px;text-align:center}
+.btn:disabled{opacity:.35}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);flex:0 0 auto;padding:16px 20px}
+.btn.wpp{background:var(--ink)}
+
+/* pago */
+.paso{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:4px 4px 8px}
+.montoBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.montoIn{display:flex;align-items:center;gap:6px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.montoIn span{font-family:var(--display);font-size:30px;font-weight:700}
+.montoIn input{flex:1;min-width:0;border:0;outline:0;font:700 34px var(--display);color:var(--ink);background:transparent;padding:0}
+.rapidos{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rap{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px;font-weight:600;background:var(--bg)}
+.rap.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.queda{margin-top:12px;font-size:15px;font-weight:600}
+.medios{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.medio{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 10px;font-weight:700;font-size:16px}
+.medio.on{border-color:var(--ink);background:var(--soft)}
+.firmaBox{background:#fff;border:1.5px solid var(--line);border-radius:16px;position:relative;overflow:hidden}
+.firmaBox canvas{display:block;width:100%;height:230px;touch-action:none}
+.firmaBox .linea{position:absolute;left:22px;right:22px;bottom:52px;border-top:1.5px dashed #b9bfcc;pointer-events:none}
+.firmaBox .ph{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:14px;color:#9aa1b2;pointer-events:none}
+.firmaBox .borrar{position:absolute;top:8px;right:8px;font-size:14px;font-weight:600;color:var(--muted);padding:8px 10px;border-radius:8px}
+.aclar{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font:16px var(--body);background:var(--card);color:var(--ink)}
+.resumen{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px;margin-bottom:16px}
+.resumen .renglon{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);font-size:16px}
+.resumen .renglon:first-child{border-top:0}
+.resumen .renglon span{color:var(--muted)}
+.resumen .renglon b{text-align:right}
+
+/* comprobante */
+.ok{text-align:center;padding:12px 0 18px}
+.ok .tilde{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.ok h2{font-family:var(--display);font-size:24px;margin:0}
+.ok p{color:var(--muted);margin:6px 0 0;font-size:15px}
+.recibo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.recibo .r1{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.recibo .r2{font-family:var(--display);font-size:22px;font-weight:700;margin:2px 0 12px}
+.recibo img{width:100%;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.recibo .acl{text-align:center;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><button class="atras" id="atras" aria-label="Volver" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h1 id="titulo">Cobranza</h1></header>
+  <div class="sinred" id="sinred">Sin señal · los pagos se guardan y se mandan solos al volver</div>
+  <main>
+    <!-- 1. LISTA -->
+    <section class="pant on" id="pLista">
+      <select class="selgal" id="selgal"></select>
+      <input class="buscar" id="buscar" type="search" placeholder="Buscar local o inquilino">
+      <div class="avance" id="avance"></div>
+      <div id="filas"></div>
+    </section>
+
+    <!-- 2. FICHA -->
+    <section class="pant" id="pFicha">
+      <div class="cab"><div class="gal" id="fGal"></div><div class="loc" id="fLoc"></div><div class="inq" id="fInq"></div><div class="tel" id="fTel"></div></div>
+      <div class="tit">A cobrar</div>
+      <div class="caja" id="fItems"></div>
+      <div class="tit">Pagos de este mes</div>
+      <div class="caja" id="fPagos"></div>
+    </section>
+
+    <!-- 3. PAGO -->
+    <section class="pant" id="pPago">
+      <div class="paso">¿Cuánto pagó?</div>
+      <div class="montoBox">
+        <div class="montoIn"><span>$</span><input id="monto" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+        <div class="rapidos" id="rapidos"></div>
+        <div class="queda" id="queda"></div>
+      </div>
+      <div class="paso" style="margin-top:20px">¿Cómo pagó?</div>
+      <div class="medios"><button class="medio" data-m="Efectivo">Efectivo</button><button class="medio" data-m="Transferencia">Transferencia</button></div>
+    </section>
+
+    <!-- 4. FIRMA -->
+    <section class="pant" id="pFirma">
+      <div class="resumen" id="resumen"></div>
+      <div class="paso">Firma del inquilino</div>
+      <div class="firmaBox"><canvas id="lienzo"></canvas><div class="linea"></div><div class="ph" id="ph">Firmá acá con el dedo</div><button class="borrar" id="borrar">Borrar</button></div>
+      <input class="aclar" id="aclar" placeholder="Aclaración">
+    </section>
+
+    <!-- 5. LISTO -->
+    <section class="pant" id="pListo">
+      <div class="ok"><div class="tilde"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Pago guardado</h2><p id="okTxt"></p></div>
+      <div class="recibo" id="recibo"></div>
+    </section>
+  </main>
+  <div class="pie"><div class="in" id="pie"></div></div>
+</div>
+
+<script>
+// ===== Datos de ejemplo (inventados) =====
+var COBRADOR = 'Cobrador de prueba';
+var MES = 'diciembre';
+var GALS = {
+  'Galería Las Acacias': [
+    {loc:'LOCAL 01', inq:'Juan Pérez', tel:'11 5555-0101', items:[['Alquiler diciembre','',850000],['Expensas diciembre','',210000]]},
+    {loc:'LOCAL 02', inq:'María Gómez', tel:'11 5555-0102', items:[['Alquiler diciembre','+ IVA $ 38.636',222727],['Expensas diciembre','',210000],['Alquiler noviembre','debe de antes',120000]]},
+    {loc:'LOCAL 03', inq:'Carlos Fernández', tel:'11 5555-0103', items:[['Alquiler diciembre','',640000]]},
+    {loc:'LOCAL 04-05', inq:'Lucía Martínez', tel:'11 5555-0104', items:[['Alquiler diciembre','',1450000],['Expensas diciembre','',380000]]},
+    {loc:'LOCAL 06', inq:'Roberto Díaz', tel:'11 5555-0106', items:[['Alquiler diciembre','',590000],['Expensas diciembre','',210000]]},
+    {loc:'LOCAL 07', inq:'Ana Torres', tel:'11 5555-0107', items:[['Alquiler diciembre','',700000]]},
+    {loc:'DEPÓSITO 01', inq:'Jorge Ruiz', tel:'11 5555-0111', items:[['Alquiler diciembre','',180000]]}
+  ],
+  'Galería El Mirador': [
+    {loc:'LOCAL 10', inq:'Sofía Romero', tel:'11 5555-0210', items:[['Alquiler diciembre','',920000],['Expensas diciembre','',260000]]},
+    {loc:'LOCAL 11', inq:'Diego Álvarez', tel:'11 5555-0211', items:[['Alquiler diciembre','',760000]]},
+    {loc:'LOCAL 12', inq:'Valeria Sosa', tel:'11 5555-0212', items:[['Alquiler diciembre','',810000],['Expensas diciembre','',260000]]}
+  ]
+};
+var CLAVE = 'boceto_cobro_pagos';
+var PAGOS = JSON.parse(localStorage.getItem(CLAVE) || '{}');   // id -> [pago]
+function guardar(){ localStorage.setItem(CLAVE, JSON.stringify(PAGOS)); }
+
+// ===== utilidades =====
+function $(id){ return document.getElementById(id); }
+function plata(n){ return '$ ' + Math.round(n).toLocaleString('es-AR'); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function idDe(g, l){ return g + '|' + l.loc; }
+function totalDe(l){ return l.items.reduce(function(a, i){ return a + i[2]; }, 0); }
+function pagadoDe(g, l){ return (PAGOS[idDe(g, l)] || []).reduce(function(a, p){ return a + p.monto; }, 0); }
+function hora(d){ return d.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit', hour12:false}); }
+
+// ===== navegación =====
+var G = Object.keys(GALS)[0], L = null, pila = [];
+var P = {monto:0, medio:''};
+function ir(p, push){
+  if (push !== false && actual) pila.push(actual);
+  actual = p;
+  document.querySelectorAll('.pant').forEach(function(s){ s.classList.toggle('on', s.id === p); });
+  $('atras').hidden = (p === 'pLista' || p === 'pListo');
+  window.scrollTo(0, 0);
+  pintar[p]();
+}
+var actual = null;
+$('atras').onclick = function(){ var p = pila.pop() || 'pLista'; ir(p, false); };
+function pie(html){ $('pie').innerHTML = html; $('pie').parentNode.style.display = html ? '' : 'none'; }
+
+var pintar = {
+  pLista: function(){
+    pila = [];
+    $('titulo').textContent = 'Cobranza ' + MES;
+    var q = $('buscar').value.trim().toLowerCase();
+    var ls = GALS[G], hechos = 0, html = '';
+    ls.forEach(function(l, i){
+      var debe = totalDe(l) - pagadoDe(G, l);
+      if (debe <= 0) hechos++;
+      if (q && (l.loc + ' ' + l.inq).toLowerCase().indexOf(q) < 0) return;
+      html += '<button class="fila' + (debe <= 0 ? ' pago' : '') + '" data-i="' + i + '"><span class="loc">' + (/^LOCAL /.test(l.loc) ? esc(l.loc.slice(6)) : '<small>' + esc(l.loc.split(' ')[0]) + '</small>' + esc(l.loc.split(' ').slice(1).join(' '))) + '</span>' +
+        '<span class="inq">' + esc(l.inq) + '</span>' +
+        (debe <= 0 ? '<span class="m verde">Pagó</span>' : '<span class="m rojo">' + plata(debe) + '</span>') + '</button>';
+    });
+    $('filas').innerHTML = html || '<div class="vacio">No hay locales con ese nombre.</div>';
+    $('avance').innerHTML = '<span>' + ls.length + ' locales</span><span>Pagaron <b>' + hechos + '</b> de ' + ls.length + '</span>';
+    pie('');
+  },
+  pFicha: function(){
+    $('titulo').textContent = L.loc;
+    $('fGal').textContent = G; $('fLoc').textContent = L.loc; $('fInq').textContent = L.inq; $('fTel').textContent = L.tel;
+    var tot = totalDe(L), pag = pagadoDe(G, L), debe = tot - pag;
+    var h = L.items.map(function(i){
+      return '<div class="it"><div class="c">' + esc(i[0]) + (i[1] ? '<small>' + esc(i[1]) + '</small>' : '') + '</div><div class="v">' + plata(i[2]) + '</div></div>';
+    }).join('');
+    if (pag > 0) h += '<div class="it"><div class="c">Ya pagó este mes</div><div class="v verde">− ' + plata(pag) + '</div></div>';
+    h += '<div class="it tot"><div class="c">' + (debe > 0 ? 'Falta cobrar' : 'Pagó todo') + '</div><div class="v">' + plata(Math.max(debe, 0)) + '</div></div>';
+    $('fItems').innerHTML = h;
+    var ps = PAGOS[idDe(G, L)] || [];
+    $('fPagos').innerHTML = ps.length ? ps.map(function(p, k){
+      return '<button class="pg" data-k="' + k + '"><img src="' + p.firma + '" alt=""><div class="d"><b>' + plata(p.monto) + '</b><span>' + esc(p.medio) + ' · ' + esc(p.cuando) + '</span></div></button>' +
+        '<div class="det" id="det' + k + '"><img src="' + p.firma + '" alt="Firma"><div class="renglon"><span>Aclaración</span><b>' + esc(p.aclar) + '</b></div><div class="renglon"><span>Cobró</span><b>' + esc(p.cobrador) + '</b></div><div class="renglon"><span>Estado</span><b>' + (p.mandado ? 'Enviado' : 'Esperando señal') + '</b></div></div>';
+    }).join('') : '<div class="vacio">Todavía no pagó nada este mes.</div>';
+    pie(debe > 0 ? '<button class="btn" id="bPago">Registrar pago</button>' : '');
+    if (debe > 0) $('bPago').onclick = function(){ P = {monto:0, medio:''}; $('monto').value = ''; ir('pPago'); };
+  },
+  pPago: function(){
+    $('titulo').textContent = L.loc;
+    var debe = totalDe(L) - pagadoDe(G, L);
+    var r = [['Todo', debe]];
+    L.items.forEach(function(i){ if (i[2] < debe && /^Alquiler diciembre/.test(i[0])) r.push(['Solo alquiler', i[2]]); });
+    $('rapidos').innerHTML = r.map(function(x){ return '<button class="rap" data-v="' + x[1] + '">' + x[0] + ' · ' + plata(x[1]) + '</button>'; }).join('');
+    document.querySelectorAll('.medio').forEach(function(b){ b.classList.toggle('on', b.dataset.m === P.medio); });
+    pie('<button class="btn" id="bSig" disabled>Seguir a la firma</button>');
+    $('bSig').onclick = function(){ ir('pFirma'); };
+    actualizarPago();
+  },
+  pFirma: function(){
+    $('titulo').textContent = 'Firma';
+    $('resumen').innerHTML = '<div class="renglon"><span>' + esc(L.loc) + '</span><b>' + esc(L.inq) + '</b></div>' +
+      '<div class="renglon"><span>Paga</span><b>' + plata(P.monto) + '</b></div><div class="renglon"><span>Medio</span><b>' + esc(P.medio) + '</b></div>';
+    $('aclar').value = L.inq;
+    pie('<button class="btn" id="bGuardar" disabled>Guardar pago</button>');
+    $('bGuardar').onclick = guardarPago;
+    prepararLienzo();
+  },
+  pListo: function(){
+    $('titulo').textContent = 'Listo';
+    var p = ultimo;
+    var debe = totalDe(L) - pagadoDe(G, L);
+    $('okTxt').innerHTML = debe > 0 ? 'Le queda por pagar <b class="rojo">' + plata(debe) + '</b>' : '<b class="verde">Pagó todo ' + MES + '</b>';
+    $('recibo').innerHTML = '<div class="r1">' + esc(G) + ' · ' + esc(L.loc) + '</div><div class="r2">' + plata(p.monto) + '</div>' +
+      '<div class="resumen" style="border:0;padding:0;margin:0"><div class="renglon"><span>Medio</span><b>' + esc(p.medio) + '</b></div><div class="renglon"><span>Fecha</span><b>' + esc(p.cuando) + '</b></div><div class="renglon"><span>Cobró</span><b>' + esc(p.cobrador) + '</b></div></div>' +
+      '<img src="' + p.firma + '" alt="Firma"><div class="acl">' + esc(p.aclar) + '</div>';
+    pie('<button class="btn sec" id="bFin">Listo</button><button class="btn wpp" id="bWpp">Mandar comprobante</button>');
+    $('bFin').onclick = function(){ ir('pLista'); };
+    $('bWpp').onclick = function(){
+      var t = 'Baredes Baires · ' + G + ' · ' + L.loc + '\nRecibimos ' + plata(p.monto) + ' (' + p.medio.toLowerCase() + ') el ' + p.cuando + '.' + (debe > 0 ? '\nQueda por pagar de ' + MES + ': ' + plata(debe) + '.' : '\n' + MES.charAt(0).toUpperCase() + MES.slice(1) + ' quedó pago. ¡Gracias!');
+      window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+    };
+  }
+};
+
+// ===== lista =====
+$('selgal').innerHTML = Object.keys(GALS).map(function(g){ return '<option>' + esc(g) + '</option>'; }).join('');
+$('selgal').onchange = function(){ G = this.value; pintar.pLista(); };
+$('buscar').oninput = function(){ pintar.pLista(); };
+$('filas').onclick = function(e){ var b = e.target.closest('.fila'); if (!b) return; L = GALS[G][+b.dataset.i]; ir('pFicha'); };
+$('fPagos').onclick = function(e){
+  var b = e.target.closest('.pg'); if (!b) return;
+  var d = $('det' + b.dataset.k), abrir = !d.classList.contains('on');
+  document.querySelectorAll('.det').forEach(function(x){ x.classList.remove('on'); });
+  if (abrir) d.classList.add('on');
+};
+
+// ===== monto y medio =====
+function actualizarPago(){
+  var debe = totalDe(L) - pagadoDe(G, L);
+  P.monto = +($('monto').value.replace(/\D/g, '')) || 0;
+  document.querySelectorAll('.rap').forEach(function(b){ b.classList.toggle('on', +b.dataset.v === P.monto); });
+  var q = debe - P.monto;
+  $('queda').innerHTML = !P.monto ? '' : q > 0 ? 'Le queda debiendo <span class="rojo">' + plata(q) + '</span>' : q === 0 ? '<span class="verde">Paga todo</span>' : 'Paga <span class="rojo">' + plata(-q) + '</span> de más';
+  var b = $('bSig'); if (b) b.disabled = !(P.monto > 0 && P.medio);
+}
+$('monto').oninput = function(){
+  var n = this.value.replace(/\D/g, '');
+  this.value = n ? (+n).toLocaleString('es-AR') : '';
+  actualizarPago();
+};
+$('rapidos').onclick = function(e){ var b = e.target.closest('.rap'); if (!b) return; $('monto').value = (+b.dataset.v).toLocaleString('es-AR'); actualizarPago(); };
+document.querySelectorAll('.medio').forEach(function(b){
+  b.onclick = function(){ P.medio = b.dataset.m; document.querySelectorAll('.medio').forEach(function(x){ x.classList.toggle('on', x === b); }); actualizarPago(); };
+});
+
+// ===== firma con el dedo =====
+var cv = $('lienzo'), cx = cv.getContext('2d'), trazos = 0, dib = false, ult = null;
+function prepararLienzo(){
+  var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k);
+  cx.setTransform(k, 0, 0, k, 0, 0);
+  cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111a2e';
+  trazos = 0; $('ph').style.display = ''; habilitar();
+}
+function pos(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top, t:Date.now()}; }
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); dib = true; ult = pos(e); cx.beginPath(); cx.arc(ult.x, ult.y, 1.3, 0, 7); cx.fillStyle = '#111a2e'; cx.fill(); $('ph').style.display = 'none'; });
+cv.addEventListener('pointermove', function(e){
+  if (!dib) return; e.preventDefault();
+  var p = pos(e), dist = Math.hypot(p.x - ult.x, p.y - ult.y), v = dist / Math.max(p.t - ult.t, 1);
+  cx.lineWidth = Math.max(1.6, Math.min(3.4, 3.6 - v * 0.9));
+  cx.beginPath(); cx.moveTo(ult.x, ult.y); cx.lineTo(p.x, p.y); cx.stroke(); ult = p;
+});
+function fin(){ if (dib) { dib = false; trazos++; habilitar(); } }
+cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+$('borrar').onclick = function(){ cx.clearRect(0, 0, cv.width, cv.height); trazos = 0; $('ph').style.display = ''; habilitar(); };
+$('aclar').oninput = habilitar;
+function habilitar(){ var b = $('bGuardar'); if (b) b.disabled = !(trazos > 0 && $('aclar').value.trim()); }
+
+// ===== guardar =====
+var ultimo = null;
+function firmaRecortada(){
+  // recorta lo dibujado y lo pasa a una imagen chica sobre blanco
+  var w = cv.width, h = cv.height, d = cx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  var m = 12 * (window.devicePixelRatio || 1); x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w, x1 + m); y1 = Math.min(h, y1 + m);
+  var esc2 = Math.min(1, 600 / (x1 - x0)), o = document.createElement('canvas');
+  o.width = Math.round((x1 - x0) * esc2); o.height = Math.round((y1 - y0) * esc2);
+  var oc = o.getContext('2d'); oc.fillStyle = '#fff'; oc.fillRect(0, 0, o.width, o.height);
+  oc.drawImage(cv, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+  return o.toDataURL('image/jpeg', 0.8);
+}
+function guardarPago(){
+  ultimo = {monto:P.monto, medio:P.medio, firma:firmaRecortada(), aclar:$('aclar').value.trim(), cobrador:COBRADOR, cuando:hora(new Date()), mandado:navigator.onLine};
+  var id = idDe(G, L); (PAGOS[id] = PAGOS[id] || []).push(ultimo); guardar();
+  ir('pListo');
+}
+
+// ===== señal =====
+function red(){
+  $('sinred').classList.toggle('on', !navigator.onLine);
+  if (navigator.onLine) { var c = false; Object.keys(PAGOS).forEach(function(k){ PAGOS[k].forEach(function(p){ if (!p.mandado) { p.mandado = true; c = true; } }); }); if (c) guardar(); }
+}
+window.addEventListener('online', red); window.addEventListener('offline', red); red();
+window.addEventListener('resize', function(){ if (actual === 'pFirma' && !trazos) prepararLienzo(); });
+
+ir('pLista');
+</script>
+</body>
+</html>
