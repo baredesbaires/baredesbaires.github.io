@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#f2f3f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planillas">
+<title>Planillas · boceto app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--ink:#18233a;--muted:#6b7389;--line:#e4e7ee;--soft:#eaecf2;--debt:#b3261e;--ok:#1e7a46;--ok-soft:#e3f2e9;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --sab:env(safe-area-inset-bottom);--sat:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#dde1e9;font-family:var(--body);color:var(--ink);overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit}
+#app{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:600px){#app{height:min(calc(100dvh - 32px),880px);margin:16px auto;border-radius:30px;box-shadow:0 24px 70px rgba(24,35,58,.2)}}
+
+/* barra de demo */
+.demo{flex:none;display:flex;align-items:center;gap:6px;padding:calc(6px + var(--sat)) 10px 6px;background:#fff6dc;font-size:12px;color:#6d5200;overflow-x:auto;scrollbar-width:none}
+.demo span{font-weight:700;white-space:nowrap;margin-right:2px}
+.demo button{white-space:nowrap;padding:5px 9px;border-radius:8px;font-weight:600;font-size:12px;color:#6d5200}
+.demo button.on{background:#6d5200;color:#fff}
+.demo .rs{margin-left:auto;text-decoration:underline}
+.sinred{flex:none;display:none;background:#fff0c2;color:#6d4a00;font-size:14px;font-weight:600;padding:9px 16px}
+
+/* pantallas */
+#stage{position:relative;flex:1;overflow:hidden}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);display:flex;flex-direction:column;
+  transition:transform .34s cubic-bezier(.2,.85,.25,1);will-change:transform;z-index:2;-webkit-overflow-scrolling:touch}
+.scr>*{flex:none}
+.scr.raiz{bottom:calc(62px + var(--sab));z-index:0}
+.scr.entra{transform:translateX(100%)}
+.scr.sube{transform:translateY(100%)}
+.scr.tapada{transform:translateX(-24%)}
+.scr:not(.raiz){box-shadow:-8px 0 24px rgba(24,35,58,.08)}
+
+.barra{position:sticky;top:0;z-index:3;display:flex;align-items:center;min-height:50px;padding:0 6px;background:rgba(242,243,247,.9);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.barra.borde{border-bottom-color:var(--line)}
+.barra .atras{position:relative;z-index:1;display:flex;align-items:center;gap:0;padding:8px 10px 8px 4px;font-size:16px;font-weight:600;max-width:45%}
+.barra .atras span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .tc{position:absolute;left:96px;right:96px;text-align:center;font-weight:700;font-size:16px;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra.borde .tc{opacity:1}
+.gt{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.015em;line-height:1.1;margin:2px 20px 4px}
+.sub{margin:0 20px 18px;color:var(--muted);font-size:15px}
+.pad{padding:0 16px 20px}
+.sec{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:6px 20px 8px}
+.vacio{margin:0 16px 20px;padding:22px 16px;text-align:center;color:var(--muted);font-size:15px;background:var(--card);border-radius:18px}
+.vacio.ok{color:var(--ok);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.rojo{color:var(--debt)} .ok{color:var(--ok)}
+.num{font-variant-numeric:tabular-nums}
+button:disabled{opacity:.35;cursor:default}
+
+/* buscar */
+.bus{display:flex;align-items:center;gap:8px;margin:0 16px 16px;background:var(--soft);border-radius:12px;padding:0 12px;color:var(--muted)}
+.bus input{flex:1;min-width:0;border:0;background:none;outline:none;font:16px var(--body);color:var(--ink);padding:11px 0}
+.bus input::-webkit-search-cancel-button{display:none}
+
+/* tarjeta de galería */
+.gcard{display:block;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:16px 16px 15px;margin-bottom:10px;box-shadow:0 1px 2px rgba(24,35,58,.05);transition:transform .12s}
+.gcard:active{transform:scale(.98)}
+.gcard .r1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gcard .n{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .f{font-weight:700;font-size:16px;white-space:nowrap;color:var(--debt)}
+.gcard .f.ok{color:var(--ok);display:flex;align-items:center;gap:4px}
+.gcard .r2{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:3px}
+.barp{height:6px;border-radius:3px;background:var(--soft);margin-top:12px;overflow:hidden}
+.barp i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .4s}
+.barp.big{margin:0 20px 18px;height:8px;border-radius:4px;background:#dfe2ea}
+
+/* lista agrupada */
+.lista{background:var(--card);border-radius:18px;overflow:hidden}
+.row{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;min-height:64px;background:var(--card);
+  transition:max-height .22s,opacity .22s,padding .22s}
+button.row:active{background:var(--soft)}
+.row+.row::before,.det+.row::before{content:"";position:absolute;top:0;left:70px;right:0;border-top:1px solid var(--line)}
+.row.st+.row::before,.det+.row.st::before,.row.st::before{left:16px}
+.row.fuera{max-height:0 !important;min-height:0;opacity:0;padding-top:0;padding-bottom:0;overflow:hidden}
+.tile{width:44px;height:44px;flex:none;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:700;font-size:17px;line-height:1;color:var(--ink)}
+.tile small{font:700 8px var(--body);letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.tile.chico{font-size:13px}
+.tile.ok{background:var(--ok-soft);color:var(--ok)} .tile.ok small{color:var(--ok)}
+.row .tx{flex:1;min-width:0}
+.row .a{font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .b{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .b b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.row .m{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .m.ok{display:flex}
+.chev{flex:none;color:#b4b9c7;display:flex;transition:transform .2s}
+.row.ab .chev{transform:rotate(90deg)}
+.det{padding:2px 16px 14px 16px;background:var(--card)}
+.det img{display:block;width:100%;max-width:320px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;margin:2px 0 8px}
+.det .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0}
+.det .r span{color:var(--muted)}
+.okb{flex:none;height:40px;min-width:62px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;transition:transform .1s}
+.okb:active{transform:scale(.94)}
+.txtb{flex:none;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;padding:8px 2px}
+
+/* segmentado */
+.seg{display:flex;background:#e3e6ed;border-radius:11px;padding:3px;margin:0 16px 14px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap;transition:background .15s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,35,58,.12)}
+
+/* tarjeta oscura */
+.dark{background:var(--ink);color:#fff;border-radius:20px;padding:18px 18px 16px;margin:0 16px 20px}
+button.dark{display:block;width:calc(100% - 32px);text-align:left;color:#fff}
+button.dark:active{transform:scale(.98)}
+.dark .t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.dark .n{font-family:var(--display);font-size:34px;font-weight:700;margin-top:4px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dark .s{font-size:14px;opacity:.75;margin-top:4px}
+
+/* local */
+.lhead{display:flex;align-items:center;gap:14px;margin:4px 20px 16px}
+.lhead .tile{width:62px;height:62px;border-radius:17px;font-size:24px}
+.lhead .tile small{font-size:10px}
+.lhead .tile.chico{font-size:17px}
+.lhead .gal{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.lhead .nm{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.15;margin-top:2px}
+.acts{display:flex;gap:10px;margin:0 16px 20px}
+.acts a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border-radius:14px;padding:10px 8px 9px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink)}
+.acts a:active{background:var(--soft)}
+.card{background:var(--card);border-radius:18px;overflow:hidden;margin:0 16px 20px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px}
+.it+.it{border-top:1px solid var(--line)}
+.it .c{font-size:15px} .it .no{font-size:13px;color:var(--muted);margin-top:1px}
+.it b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.it.tot{font-weight:700;font-size:16px}
+.it.tot b{font-size:18px;display:flex;align-items:center;gap:4px}
+.it.menos b{color:var(--muted);font-weight:600}
+
+/* pie con botón */
+.pie{position:sticky;bottom:0;margin-top:auto;padding:14px 16px calc(14px + var(--sab));background:linear-gradient(rgba(242,243,247,0),var(--bg) 26%)}
+.btn{width:100%;height:54px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .1s,opacity .2s}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn+.btn{margin-top:10px}
+
+/* monto */
+.mon{flex:1 0 auto !important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 20px 10px;min-height:128px;text-align:center}
+.mon .q{font-size:15px;color:var(--muted)}
+.mon .v{font-family:var(--display);font-size:46px;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mon .v.cero{color:#c2c7d3}
+.mon .e{font-size:15px;font-weight:600;min-height:21px;display:flex;align-items:center;gap:4px;color:var(--muted)}
+.mon .e.rojo{color:var(--debt)} .mon .e.ok{color:var(--ok)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;background:var(--card);border-radius:12px;padding:8px 12px;text-align:left;font-size:12px;color:var(--muted);box-shadow:0 1px 2px rgba(24,35,58,.06)}
+.chip b{display:block;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.chip:active{background:var(--soft)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px}
+.kp button{height:52px;border-radius:14px;background:var(--card);font-family:var(--display);font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:background .1s}
+.kp button:active{background:#dfe2ea}
+.kp .ch{font-size:19px}
+
+/* firma */
+.resumen{text-align:center;margin:2px 20px 16px}
+.resumen .q{font-size:15px;color:var(--muted)}
+.resumen .v{font-family:var(--display);font-size:34px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.firma{position:relative;margin:0 16px;background:#fff;border-radius:18px;height:230px;overflow:hidden;touch-action:none;box-shadow:0 1px 2px rgba(24,35,58,.06)}
+.firma canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.firma .ln{position:absolute;left:22px;right:22px;bottom:52px;border-top:1.5px dashed #c5cad6;pointer-events:none}
+.firma .ph{position:absolute;left:0;right:0;bottom:62px;text-align:center;color:#a3a9b8;font-size:15px;pointer-events:none}
+.firma .bo{position:absolute;top:10px;right:10px;padding:6px 12px;border-radius:10px;background:var(--soft);font-size:14px;font-weight:600}
+.acl{display:block;margin:12px 16px 0;background:var(--card);border-radius:14px;padding:9px 14px 4px}
+.acl span{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.acl input{width:100%;border:0;outline:none;font:600 17px var(--body);color:var(--ink);padding:4px 0 6px;background:none}
+
+/* listo */
+.listo{flex:1 0 auto !important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px 10px}
+.circ{width:84px;height:84px;margin-bottom:18px}
+.circ svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.circ circle{stroke:var(--ok);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:trazo .5s .1s ease-out forwards}
+.circ path{stroke:var(--ok);stroke-width:4;stroke-dasharray:36;stroke-dashoffset:36;animation:trazo .35s .5s ease-out forwards}
+@keyframes trazo{to{stroke-dashoffset:0}}
+.listo .lt{font-size:16px;color:var(--muted);font-weight:600}
+.listo .lv{font-family:var(--display);font-size:42px;font-weight:700;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.listo .lq{font-size:15px;color:var(--muted);line-height:1.45}
+.listo .le{margin-top:14px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:4px}
+.cerrar{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:19px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+
+/* barra de pestañas */
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:1;height:calc(62px + var(--sab));padding-bottom:var(--sab);display:flex;
+  background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabbar button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#8c93a6}
+.tabbar button.on{color:var(--ink)}
+.badge{position:absolute;top:5px;left:calc(50% + 6px);background:var(--debt);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:flex;align-items:center;justify-content:center}
+
+/* aviso abajo */
+.toast{position:absolute;left:12px;right:12px;bottom:calc(72px + var(--sab));z-index:9;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;opacity:0;transform:translateY(16px);transition:opacity .22s,transform .22s;pointer-events:none;box-shadow:0 8px 24px rgba(24,35,58,.25)}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast button{color:#fff;font-weight:700;text-decoration:underline;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="demo" id="demo"></div>
+  <div class="sinred" id="sinred">Sin señal · los cobros se mandan solos cuando vuelva</div>
+  <div id="stage">
+    <div class="scr raiz" id="root"></div>
+    <nav class="tabbar" id="tabbar"></nav>
+    <div class="toast" id="toast" role="status"><span id="toastTx"></span><button type="button" id="toastBtn">Deshacer</button></div>
+  </div>
+</div>
+
+<script>
+// ===== Datos de ejemplo (inventados) =====
+var MES = 'diciembre';
+function L(loc, inq, tel, items) { return {loc: loc, inq: inq, tel: tel, items: items}; }
+var GALS = {
+  'Galería Las Acacias': [
+    L('LOCAL 01', 'Juan Pérez', '11 5555-0101', [['Alquiler', '', 850000, 0], ['Expensas', '', 210000, 0]]),
+    L('LOCAL 02', 'María Gómez', '11 5555-0102', [['Alquiler', '+ IVA $ 38.636', 222727, 0], ['Expensas', '', 210000, 0], ['Alquiler noviembre', 'debe de antes', 120000, 0]]),
+    L('LOCAL 03', 'Carlos Fernández', '11 5555-0103', [['Alquiler', '', 640000, 0]]),
+    L('LOCAL 04-05', 'Lucía Martínez', '11 5555-0104', [['Alquiler', '', 1450000, 0], ['Expensas', '', 380000, 0]]),
+    L('LOCAL 06', 'Roberto Díaz', '11 5555-0106', [['Alquiler', '', 590000, 0], ['Expensas', '', 210000, 0]]),
+    L('LOCAL 07', 'Ana Torres', '11 5555-0107', [['Alquiler', '', 700000, 0]]),
+    L('DEPÓSITO 01', 'Jorge Ruiz', '11 5555-0111', [['Alquiler', '', 180000, 0]])
+  ],
+  'Galería El Mirador': [
+    L('LOCAL 10', 'Sofía Romero', '11 5555-0210', [['Alquiler', '', 920000, 0], ['Expensas', '', 260000, 0]]),
+    L('LOCAL 11', 'Diego Álvarez', '11 5555-0211', [['Alquiler', '', 760000, 0]]),
+    L('LOCAL 12', 'Valeria Sosa', '11 5555-0212', [['Alquiler', '', 810000, 0], ['Expensas', '', 260000, 0]])
+  ],
+  'Galería San Martín': [
+    L('LOCAL 20', 'Martín Castro', '11 5555-0320', [['Alquiler', 'en dólares', 0, 450], ['Expensas', '', 190000, 0]]),
+    L('LOCAL 21', 'Paula Ríos', '11 5555-0321', [['Alquiler', '', 500000, 0], ['Expensas', '', 190000, 0]]),
+    L('LOCAL 22', 'Hernán Molina', '11 5555-0322', [['Alquiler', '', 530000, 0]]),
+    L('LOCAL 23', 'Carla Benítez', '11 5555-0323', [['Alquiler', '', 610000, 0], ['Expensas', '', 190000, 0]]),
+    L('DEPÓSITO 02', 'Gustavo Paz', '11 5555-0332', [['Alquiler', '', 150000, 0]])
+  ]
+};
+var ROLES = {
+  'Cobrador 1': {cob: true, gals: ['Galería Las Acacias', 'Galería El Mirador']},
+  'Cobrador 2': {cob: true, gals: ['Galería San Martín']},
+  'Stefy': {cob: false}
+};
+var COBS = ['Cobrador 1', 'Cobrador 2'];
+var CLAVE = 'boceto_app_v1';
+var PAGOS;
+
+// ===== utilidades =====
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+function plata(n, mon) { return (mon === 'US$' ? 'US$ ' : '$ ') + Math.round(n).toLocaleString('es-AR'); }
+function ambos(p, u) { var a = []; if (p >= 1) a.push(plata(p, '$')); if (u >= 0.01) a.push(plata(u, 'US$')); return a.join(' + ') || '$ 0'; }
+function hora(ms) { return new Date(ms).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}); }
+function hoy0() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function diaTxt(ms) {
+  var h = hoy0();
+  if (ms >= h) return 'Hoy';
+  if (ms >= h - 864e5) return 'Ayer';
+  return new Date(ms).toLocaleDateString('es-AR', {weekday: 'long', day: 'numeric', month: 'numeric'});
+}
+function corto(g) { return g.replace(/^Galería\s+/, ''); }
+function locTxt(loc) { return loc.charAt(0) + loc.slice(1).toLowerCase(); }
+function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function tile(loc, cls) {
+  var dep = !/^LOCAL /.test(loc), n = loc.split(' ').slice(1).join(' ');
+  return '<span class="tile ' + (cls || '') + (n.length > 3 ? ' chico' : '') + '">' + (dep ? '<small>DEP</small>' : '') + esc(n) + '</span>';
+}
+function lc(g, loc) { return GALS[g].filter(function (l) { return l.loc === loc; })[0]; }
+function pagosDe(g, loc) { return PAGOS.filter(function (p) { return p.g === g && p.loc === loc; }); }
+function deuda(l) { var p = 0, u = 0; l.items.forEach(function (i) { p += i[2]; u += i[3]; }); return {p: p, u: u}; }
+function cobrado(ps) { var p = 0, u = 0; ps.forEach(function (x) { if (x.mon === 'US$') u += x.monto; else p += x.monto; }); return {p: p, u: u}; }
+function falta(g, l) { var d = deuda(l), c = cobrado(pagosDe(g, l.loc)); return {p: Math.max(0, d.p - c.p), u: Math.max(0, d.u - c.u)}; }
+function pago(f) { return f.p < 1 && f.u < 0.01; }
+function rol() { return ROLES[ROL]; }
+function galsVis() { return rol().cob ? rol().gals : Object.keys(GALS); }
+function gstats(g) {
+  var s = {n: GALS[g].length, pag: 0, p: 0, u: 0};
+  GALS[g].forEach(function (l) { var f = falta(g, l); if (pago(f)) s.pag++; s.p += f.p; s.u += f.u; });
+  return s;
+}
+function guardar() { localStorage.setItem(CLAVE, JSON.stringify(PAGOS)); }
+
+var I = (function () {
+  function s(d, w) { return '<svg width="' + (w || 24) + '" height="' + (w || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  return {
+    back: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    chev: s('<path d="M9 6l6 6-6 6"/>', 18),
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    search: s('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', 18),
+    cobrar: s('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 14.5h2"/>'),
+    entregar: s('<path d="M5 8h14l-1.3 10.6a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+    recibir: s('<path d="M3 13.5L6 5h12l3 8.5V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5"/>'),
+    hist: s('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    tel: s('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', 22),
+    wa: s('<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/>', 22),
+    del: s('<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>', 26),
+    x: s('<path d="M6 6l12 12M18 6L6 18"/>', 20)
+  };
+})();
+
+// firma de ejemplo dibujada por código (para los pagos precargados)
+function firmaEjemplo(semilla) {
+  var c = document.createElement('canvas'); c.width = 300; c.height = 100;
+  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 100);
+  x.strokeStyle = '#111a2e'; x.lineWidth = 2.4; x.lineCap = 'round'; x.beginPath();
+  for (var i = 0; i <= 60; i++) { var t = i / 60, px = 30 + t * 240, py = 55 + Math.sin(t * (9 + semilla) + semilla) * 22 * (1 - t * .5); i ? x.lineTo(px, py) : x.moveTo(px, py); }
+  x.stroke(); return c.toDataURL('image/jpeg', .8);
+}
+function cargar() {
+  PAGOS = JSON.parse(localStorage.getItem(CLAVE) || 'null');
+  if (PAGOS) return;
+  var h = new Date(); h.setHours(11, 0, 0, 0); h = h.getTime();
+  var ay = h - 864e5, m = 60000;
+  PAGOS = [
+    ['Galería Las Acacias', 'LOCAL 03', 640000, '$', 'Cobrador 1', h + 10 * m, null],
+    ['Galería Las Acacias', 'LOCAL 06', 400000, '$', 'Cobrador 1', h + 35 * m, null],
+    ['Galería Las Acacias', 'DEPÓSITO 01', 180000, '$', 'Cobrador 1', h + 52 * m, null],
+    ['Galería El Mirador', 'LOCAL 11', 760000, '$', 'Cobrador 1', h + 80 * m, null],
+    ['Galería San Martín', 'LOCAL 21', 500000, '$', 'Cobrador 2', h + 20 * m, null],
+    ['Galería San Martín', 'LOCAL 20', 450, 'US$', 'Cobrador 2', h + 45 * m, null],
+    ['Galería Las Acacias', 'LOCAL 07', 700000, '$', 'Cobrador 1', ay + 30 * m, ['Stefy', ay + 360 * m]],
+    ['Galería San Martín', 'LOCAL 22', 530000, '$', 'Cobrador 2', ay + 50 * m, ['Stefy', ay + 372 * m]]
+  ].map(function (a, i) {
+    var l = lc(a[0], a[1]);
+    return {id: 'e' + i, g: a[0], loc: a[1], inq: l.inq, acl: l.inq, monto: a[2], mon: a[3], cob: a[4], ms: a[5],
+      rec: a[6] ? a[6][0] : null, recMs: a[6] ? a[6][1] : 0, firma: firmaEjemplo(i + 1)};
+  });
+  guardar();
+}
+
+// ===== estado y navegación =====
+var ROL = localStorage.getItem(CLAVE + '_rol') || 'Cobrador 1';
+if (!ROLES[ROL]) ROL = 'Cobrador 1';
+var ST = {tab: 'cobrar', stack: [], q: '', filtro: 'falta', abierto: '', m: '', mon: '$', cobSel: COBS[0]};
+var ELS = [];
+function cima() { return ST.stack[ST.stack.length - 1]; }
+function topEl() { return ELS.length ? ELS[ELS.length - 1] : $('root'); }
+
+function barra(atras, titulo) {
+  return '<div class="barra">' + (atras ? '<button type="button" class="atras" data-act="atras">' + I.back + '<span>' + esc(atras) + '</span></button>' : '') +
+    '<div class="tc">' + esc(titulo) + '</div></div>';
+}
+function fixBarra(el) { var b = el.querySelector('.barra'); if (b) b.classList.toggle('borde', el.scrollTop > 34); }
+
+function rScreen(v) { return {gal: rGal, loc: rLoc, monto: rMonto, firma: rFirma, listo: rListo}[v.v](v); }
+function rRoot() { return {cobrar: rCobrar, entregar: rEntregar, recibir: rRecibir, hist: rHist}[ST.tab](); }
+function despues(v, el) { if (v.v === 'monto') updMonto(); if (v.v === 'firma') initFirma(el); }
+
+function push(v) {
+  var modal = v.v === 'listo', prev = topEl();
+  var el = document.createElement('div');
+  el.className = 'scr ' + (modal ? 'sube' : 'entra');
+  el.innerHTML = rScreen(v);
+  $('stage').insertBefore(el, $('toast'));
+  ST.stack.push(v); ELS.push(el);
+  despues(v, el);
+  el.offsetWidth;
+  el.classList.remove('entra', 'sube');
+  if (!modal) prev.classList.add('tapada');
+}
+function quitar(i) { ELS[i].remove(); ELS.splice(i, 1); ST.stack.splice(i, 1); }
+function pop() {
+  if (!ST.stack.length) return;
+  var v = ST.stack.pop(), el = ELS.pop();
+  el.style.transform = '';
+  el.classList.add(v.v === 'listo' ? 'sube' : 'entra');
+  setTimeout(function () { el.remove(); }, 360);
+  topEl().classList.remove('tapada');
+  ST.abierto = '';
+  refresh();
+}
+function refresh() {
+  var r = $('root'); r.innerHTML = rRoot(); fixBarra(r);
+  ELS.forEach(function (el, i) {
+    var v = ST.stack[i];
+    if (v.v === 'firma' || v.v === 'monto') return;
+    el.innerHTML = rScreen(v); fixBarra(el);
+  });
+  rTabs();
+}
+function rerenderTop() {
+  if (!ST.stack.length) { var r = $('root'); r.innerHTML = rRoot(); fixBarra(r); return; }
+  var el = topEl(); el.innerHTML = rScreen(cima()); fixBarra(el); despues(cima(), el);
+}
+function resetNav() {
+  ELS.forEach(function (el) { el.remove(); });
+  ELS = []; ST.stack = []; ST.abierto = ''; ST.q = '';
+  if (rol().cob && ST.tab === 'recibir') ST.tab = 'entregar';
+  if (!rol().cob && ST.tab === 'entregar') ST.tab = 'recibir';
+  $('root').classList.remove('tapada');
+  refresh(); $('root').scrollTop = 0; rDemo();
+}
+
+// ===== pestaña Cobrar =====
+function rCobrar() {
+  var h = barra('', 'Cobrar');
+  h += '<h1 class="gt">Cobrar</h1><div class="sub">' + (rol().cob ? 'Tus galerías' : 'Todas las galerías') + ' · ' + MES + '</div>';
+  var hoy = PAGOS.filter(function (p) { return p.ms >= hoy0() && (rol().cob ? p.cob === ROL : true); }), c = cobrado(hoy);
+  if (rol().cob) {
+    var fj = fajos(ROL, false).length;
+    h += '<button type="button" class="dark" data-act="tab" data-t="entregar"><div class="t">Hoy cobraste</div><div class="n">' + esc(ambos(c.p, c.u)) + '</div><div class="s">' +
+      hoy.length + (hoy.length === 1 ? ' cobro' : ' cobros') + (fj ? ' · ' + fj + (fj === 1 ? ' fajo' : ' fajos') + ' para entregar' : '') + '</div></button>';
+  }
+  h += '<label class="bus">' + I.search + '<input id="q" type="search" placeholder="Buscar local o inquilino" value="' + esc(ST.q) + '" autocomplete="off"></label>';
+  return h + '<div id="qres">' + rCobrarLista() + '</div>';
+}
+function rCobrarLista() {
+  var gs = galsVis(), q = norm(ST.q.trim());
+  if (q) {
+    var res = [];
+    gs.forEach(function (g) { GALS[g].forEach(function (l) { if (norm(l.loc + ' ' + l.inq).indexOf(q) >= 0) res.push([g, l]); }); });
+    return res.length ? '<div class="pad"><div class="lista">' + res.map(function (r) { return rowLocal(r[0], r[1], true); }).join('') + '</div></div>'
+      : '<div class="vacio">No hay ningún local con «' + esc(ST.q.trim()) + '»</div>';
+  }
+  return '<div class="pad">' + gs.map(gcard).join('') + '</div>';
+}
+function gcard(g) {
+  var s = gstats(g), completa = pago(s);
+  return '<button type="button" class="gcard" data-act="gal" data-g="' + esc(g) + '"><div class="r1"><span class="n">' + esc(corto(g)) + '</span>' +
+    (completa ? '<span class="f ok">' + I.check + 'Completa</span>' : '<span class="f">' + esc(ambos(s.p, s.u)) + '</span>') + '</div>' +
+    '<div class="r2"><span>' + s.pag + ' de ' + s.n + ' pagaron</span><span>' + (completa ? '' : 'falta cobrar') + '</span></div>' +
+    '<div class="barp"><i style="width:' + Math.round(s.pag / s.n * 100) + '%"></i></div></button>';
+}
+function rowLocal(g, l, conGal) {
+  var f = falta(g, l), ok = pago(f), ps = pagosDe(g, l.loc), c = cobrado(ps), b;
+  if (conGal) b = corto(g);
+  else if (ok) b = 'Pagó todo';
+  else if (ps.length) b = 'Pagó ' + ambos(c.p, c.u);
+  else b = l.items.map(function (i) { return i[0]; }).join(' · ');
+  return '<button type="button" class="row" data-act="loc" data-g="' + esc(g) + '" data-loc="' + esc(l.loc) + '">' + tile(l.loc, ok ? 'ok' : '') +
+    '<div class="tx"><div class="a">' + esc(l.inq) + '</div><div class="b">' + esc(b) + '</div></div>' +
+    '<div class="m ' + (ok ? 'ok' : 'rojo') + '">' + (ok ? I.check : esc(ambos(f.p, f.u))) + '</div><span class="chev">' + I.chev + '</span></button>';
+}
+
+// ===== galería =====
+function rGal(v) {
+  var g = v.g, s = gstats(g), ls = GALS[g];
+  var pend = ls.filter(function (l) { return !pago(falta(g, l)); });
+  var h = barra('Cobrar', corto(g));
+  h += '<h1 class="gt">' + esc(corto(g)) + '</h1><div class="sub">' + s.pag + ' de ' + s.n + ' pagaron' + (pago(s) ? '' : ' · falta ' + esc(ambos(s.p, s.u))) + '</div>';
+  h += '<div class="barp big"><i style="width:' + Math.round(s.pag / s.n * 100) + '%"></i></div>';
+  h += '<div class="seg"><button type="button" data-act="filtro" data-f="falta" class="' + (ST.filtro === 'falta' ? 'on' : '') + '">Falta cobrar · ' + pend.length + '</button>' +
+    '<button type="button" data-act="filtro" data-f="todos" class="' + (ST.filtro === 'todos' ? 'on' : '') + '">Todos · ' + s.n + '</button></div>';
+  var lista = ST.filtro === 'falta' ? pend : ls;
+  h += lista.length ? '<div class="pad"><div class="lista">' + lista.map(function (l) { return rowLocal(g, l, false); }).join('') + '</div></div>'
+    : '<div class="vacio ok">' + I.check + 'Ya pagaron todos</div>';
+  return h;
+}
+
+// ===== local =====
+function rowPago(p, conLocal) {
+  var ab = ST.abierto === p.id, est;
+  if (p.rec && p.rec === p.cob) est = 'Cobrado en la oficina';
+  else if (p.rec) est = 'Recibido ' + hora(p.recMs) + ' · ' + p.rec;
+  else est = 'Esperando OK de la oficina';
+  var h = '<button type="button" class="row' + (conLocal ? '' : ' st') + (ab ? ' ab' : '') + '" data-act="abrir" data-id="' + p.id + '">' + (conLocal ? tile(p.loc, '') : '') +
+    '<div class="tx"><div class="a">' + esc(conLocal ? p.inq : plata(p.monto, p.mon)) + '</div><div class="b">' + (conLocal ? esc(corto(p.g)) + ' · ' : '') + hora(p.ms) + ' · ' + esc(est) + '</div></div>' +
+    (conLocal ? '<div class="m">' + esc(plata(p.monto, p.mon)) + '</div>' : '') + '<span class="chev">' + I.chev + '</span></button>';
+  if (ab) h += '<div class="det"><img src="' + p.firma + '" alt="Firma"><div class="r"><span>Aclaración</span><b>' + esc(p.acl) + '</b></div>' +
+    '<div class="r"><span>Cobró</span><b>' + esc(p.cob) + '</b></div><div class="r"><span>Cuándo</span><b>' + diaTxt(p.ms) + ' ' + hora(p.ms) + '</b></div></div>';
+  return h;
+}
+function rLoc(v) {
+  var g = v.g, l = lc(g, v.loc), f = falta(g, l), ok = pago(f);
+  var ps = pagosDe(g, l.loc).slice().sort(function (a, b) { return b.ms - a.ms; }), c = cobrado(ps), tel = l.tel.replace(/\D/g, '');
+  var h = barra(corto(g), locTxt(l.loc));
+  h += '<div class="lhead">' + tile(l.loc, ok ? 'ok' : '') + '<div><div class="gal">' + esc(locTxt(l.loc)) + ' · ' + esc(corto(g)) + '</div><div class="nm">' + esc(l.inq) + '</div></div></div>';
+  h += '<div class="acts"><a href="tel:' + tel + '">' + I.tel + 'Llamar</a><a href="https://wa.me/549' + tel + '" target="_blank" rel="noopener">' + I.wa + 'WhatsApp</a></div>';
+  h += '<div class="sec">A cobrar · ' + MES + '</div><div class="card">';
+  l.items.forEach(function (i) {
+    h += '<div class="it"><div><div class="c">' + esc(i[0]) + '</div>' + (i[1] ? '<div class="no">' + esc(i[1]) + '</div>' : '') + '</div><b>' + esc(ambos(i[2], i[3])) + '</b></div>';
+  });
+  if (ps.length) h += '<div class="it menos"><div class="c">Ya cobrado</div><b>− ' + esc(ambos(c.p, c.u)) + '</b></div>';
+  h += '<div class="it tot"><span>' + (ok ? 'Pagó todo' : 'Falta cobrar') + '</span><b class="' + (ok ? 'ok' : 'rojo') + '">' + (ok ? I.check : esc(ambos(f.p, f.u))) + '</b></div></div>';
+  if (ps.length) h += '<div class="sec">Cobros con firma</div><div class="card">' + ps.map(function (p) { return rowPago(p, false); }).join('') + '</div>';
+  h += '<div class="pie"><button type="button" class="btn' + (ok ? ' alt' : '') + '" data-act="cobrar">' + (ok ? 'Registrar otro cobro' : 'Cobrar') + '</button></div>';
+  return h;
+}
+
+// ===== monto (teclado propio) =====
+function rMonto(v) {
+  var g = v.g, l = lc(g, v.loc), f = falta(g, l), d = deuda(l);
+  var h = barra(locTxt(l.loc), 'Cobrar');
+  if (d.u > 0) h += '<div class="seg"><button type="button" data-act="mon" data-m="$" class="' + (ST.mon === '$' ? 'on' : '') + '">Pesos</button>' +
+    '<button type="button" data-act="mon" data-m="US$" class="' + (ST.mon === 'US$' ? 'on' : '') + '">Dólares</button></div>';
+  h += '<div class="mon"><div class="q">' + esc(l.inq) + ' · ' + esc(locTxt(l.loc)) + '</div><div class="v" id="mv"></div><div class="e" id="me"></div></div>';
+  var fal = ST.mon === 'US$' ? f.u : f.p, chips = [];
+  if (fal > 0) chips.push(['Todo lo que falta', fal]);
+  l.items.forEach(function (i) { var x = ST.mon === 'US$' ? i[3] : i[2]; if (x > 0 && x < fal) chips.push([i[0], x]); });
+  h += '<div class="chips">' + chips.map(function (c) { return '<button type="button" class="chip" data-act="chip" data-v="' + Math.round(c[1]) + '">' + esc(c[0]) + '<b>' + esc(plata(c[1], ST.mon)) + '</b></button>'; }).join('') + '</div>';
+  h += '<div class="kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'].map(function (k) {
+    return '<button type="button" data-act="kp" data-k="' + k + '"' + (k === 'del' ? ' aria-label="Borrar"' : '') + (k === '000' ? ' class="ch"' : '') + '>' + (k === 'del' ? I.del : k) + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="pie"><button type="button" class="btn" id="mSeguir" data-act="afirma">Seguir</button></div>';
+  return h;
+}
+function updMonto() {
+  var v = cima(), l = lc(v.g, v.loc), f = falta(v.g, l), fal = ST.mon === 'US$' ? f.u : f.p, n = +ST.m || 0;
+  var mv = $('mv'), me = $('me');
+  mv.textContent = plata(n, ST.mon); mv.classList.toggle('cero', !n);
+  mv.style.fontSize = mv.textContent.length > 13 ? '36px' : '';
+  if (!n) { me.className = 'e'; me.textContent = fal ? 'Falta ' + plata(fal, ST.mon) : 'No debe nada'; }
+  else if (n < fal) { me.className = 'e rojo'; me.textContent = 'Queda debiendo ' + plata(fal - n, ST.mon); }
+  else if (n === Math.round(fal)) { me.className = 'e ok'; me.innerHTML = I.check + 'Paga todo'; }
+  else { me.className = 'e'; me.textContent = 'Son ' + plata(n - fal, ST.mon) + ' de más'; }
+  $('mSeguir').disabled = !n;
+}
+
+// ===== firma =====
+var CV = null, CX = null, TRAZOS = 0;
+function rFirma(v) {
+  var l = lc(v.g, v.loc);
+  var h = barra('Monto', 'Firma');
+  h += '<div class="resumen"><div class="q">Recibimos</div><div class="v">' + esc(plata(+ST.m, ST.mon)) + '</div><div class="q">' + esc(l.inq) + ' · ' + esc(locTxt(l.loc)) + '</div></div>';
+  h += '<div class="firma"><canvas id="cv"></canvas><div class="ln"></div><div class="ph" id="ph">Firmá acá con el dedo</div><button type="button" class="bo" data-act="borrar">Borrar</button></div>';
+  h += '<label class="acl"><span>Aclaración</span><input id="acl" value="' + esc(l.inq) + '" autocomplete="off"></label>';
+  h += '<div class="pie"><button type="button" class="btn" id="fGuardar" data-act="guardar" disabled>Guardar cobro</button></div>';
+  return h;
+}
+function initFirma(el) {
+  CV = el.querySelector('#cv'); CX = CV.getContext('2d'); TRAZOS = 0;
+  var r = CV.getBoundingClientRect(), k = window.devicePixelRatio || 1;
+  CV.width = Math.round(r.width * k); CV.height = Math.round(r.height * k);
+  CX.setTransform(k, 0, 0, k, 0, 0); CX.lineCap = 'round'; CX.lineJoin = 'round'; CX.strokeStyle = '#111a2e'; CX.fillStyle = '#111a2e';
+  var dib = false, ult = null;
+  function pos(e) { var b = CV.getBoundingClientRect(); return {x: e.clientX - b.left, y: e.clientY - b.top, t: Date.now()}; }
+  CV.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); if (document.activeElement) document.activeElement.blur();
+    CV.setPointerCapture(e.pointerId); dib = true; ult = pos(e);
+    CX.beginPath(); CX.arc(ult.x, ult.y, 1.3, 0, 7); CX.fill(); $('ph').style.display = 'none';
+  });
+  CV.addEventListener('pointermove', function (e) {
+    if (!dib) return;
+    var p = pos(e), vel = Math.hypot(p.x - ult.x, p.y - ult.y) / Math.max(1, p.t - ult.t);
+    CX.lineWidth = Math.max(1.6, Math.min(3.4, 3.6 - vel * 0.9));
+    CX.beginPath(); CX.moveTo(ult.x, ult.y); CX.lineTo(p.x, p.y); CX.stroke(); ult = p;
+  });
+  function fin() { if (dib) { dib = false; TRAZOS++; updFirma(); } }
+  CV.addEventListener('pointerup', fin); CV.addEventListener('pointercancel', fin);
+}
+function updFirma() { var b = $('fGuardar'); if (b) b.disabled = !(TRAZOS > 0 && $('acl').value.trim()); }
+function firmaChica() {
+  var c = document.createElement('canvas'); c.width = Math.round(CV.width / 2); c.height = Math.round(CV.height / 2);
+  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(CV, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .6);
+}
+function guardarPago() {
+  var v = cima(), l = lc(v.g, v.loc), acl = $('acl').value.trim();
+  if (!acl || !TRAZOS) return;
+  var ahora = Date.now();
+  var p = {id: 'p' + ahora, g: v.g, loc: l.loc, inq: l.inq, monto: +ST.m, mon: ST.mon, firma: firmaChica(), acl: acl, cob: ROL, ms: ahora,
+    rec: rol().cob ? null : ROL, recMs: rol().cob ? 0 : ahora};
+  PAGOS.push(p); guardar(); vib([20, 40, 20]);
+  quitar(ST.stack.length - 1); quitar(ST.stack.length - 1);
+  topEl().classList.remove('tapada');
+  refresh();
+  push({v: 'listo', id: p.id});
+}
+
+// ===== listo =====
+function rListo(v) {
+  var p = PAGOS.filter(function (x) { return x.id === v.id; })[0], l = lc(p.g, p.loc), f = falta(p.g, l), ok = pago(f);
+  var resta = ok ? '' : ambos(f.p, f.u);
+  var h = '<button type="button" class="cerrar" data-act="seguir" aria-label="Cerrar">' + I.x + '</button>';
+  h += '<div class="listo"><div class="circ"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg></div>' +
+    '<div class="lt">Cobro guardado</div><div class="lv">' + esc(plata(p.monto, p.mon)) + '</div>' +
+    '<div class="lq">' + esc(p.inq) + ' · ' + esc(locTxt(p.loc)) + '<br>' + esc(corto(p.g)) + ' · ' + hora(p.ms) + (rol().cob ? '' : '<br>Recibido por ' + esc(ROL)) + '</div>' +
+    '<div class="le ' + (ok ? 'ok' : 'rojo') + '">' + (ok ? I.check + 'Pagó todo' : 'Queda debiendo ' + esc(resta)) + '</div></div>';
+  var msg = 'Baredes Baires · ' + corto(p.g) + ' · ' + locTxt(p.loc) + '\nRecibimos ' + plata(p.monto, p.mon) + ' el ' + new Date(p.ms).toLocaleDateString('es-AR') + ' a las ' + hora(p.ms) + '.' +
+    (resta ? '\nQueda por pagar: ' + resta + '.' : '\n¡Gracias!');
+  h += '<div class="pie"><a class="btn" href="https://wa.me/549' + l.tel.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + I.wa + 'Mandar comprobante</a>' +
+    '<button type="button" class="btn alt" data-act="seguir">Seguir cobrando</button></div>';
+  return h;
+}
+
+// ===== fajos (uno por local) =====
+function fajos(cob, recibidos) {
+  var m = {}, orden = [], h0 = hoy0();
+  PAGOS.forEach(function (p) {
+    if (p.cob !== cob || p.rec === p.cob || !!p.rec !== recibidos) return;
+    if (recibidos && p.recMs < h0) return;
+    var k = p.g + '|' + p.loc + (recibidos ? '|' + p.recMs : '');
+    if (!m[k]) { m[k] = {g: p.g, loc: p.loc, inq: p.inq, p: 0, u: 0, ids: [], ms: p.ms, rec: p.rec, recMs: p.recMs}; orden.push(k); }
+    if (p.mon === 'US$') m[k].u += p.monto; else m[k].p += p.monto;
+    m[k].ids.push(p.id); m[k].ms = Math.min(m[k].ms, p.ms);
+  });
+  return orden.map(function (k) { return m[k]; });
+}
+function suma(fs) { var p = 0, u = 0; fs.forEach(function (f) { p += f.p; u += f.u; }); return {p: p, u: u}; }
+function rowFajo(f, modo) {
+  var pend = modo === 'ok' || modo === 'pend', boton = modo === 'ok' || modo === 'des', der = '';
+  if (modo === 'ok') der = '<button type="button" class="okb" data-act="ok" data-ids="' + f.ids.join(',') + '">OK</button>';
+  if (modo === 'des') der = '<button type="button" class="txtb" data-act="deshacer" data-ids="' + f.ids.join(',') + '">Deshacer</button>';
+  var b = pend ? esc(corto(f.g)) + ' · ' + hora(f.ms) : 'Recibido ' + hora(f.recMs) + ' · ' + esc(f.rec);
+  if (boton) b = '<b>' + esc(ambos(f.p, f.u)) + '</b> · ' + b;
+  return '<div class="row">' + tile(f.loc, pend ? '' : 'ok') + '<div class="tx"><div class="a">' + esc(f.inq) + '</div><div class="b">' + b + '</div></div>' +
+    (boton ? '' : '<div class="m">' + esc(ambos(f.p, f.u)) + '</div>') + der + '</div>';
+}
+function rEntregar() {
+  var pend = fajos(ROL, false), rec = fajos(ROL, true), s = suma(pend);
+  var h = barra('', 'Para entregar') + '<h1 class="gt">Para entregar</h1><div class="sub">Un fajo por local</div>';
+  h += '<div class="dark"><div class="t">Tenés encima</div><div class="n">' + esc(ambos(s.p, s.u)) + '</div><div class="s">' +
+    (pend.length ? pend.length + (pend.length === 1 ? ' fajo' : ' fajos') + ' para dar en la oficina' : 'Entregaste todo') + '</div></div>';
+  if (pend.length) h += '<div class="sec">Para dar</div><div class="pad"><div class="lista">' + pend.map(function (f) { return rowFajo(f, 'pend'); }).join('') + '</div></div>';
+  if (rec.length) h += '<div class="sec">Entregados hoy</div><div class="pad"><div class="lista">' + rec.map(function (f) { return rowFajo(f, 'rec'); }).join('') + '</div></div>';
+  return h;
+}
+function rRecibir() {
+  var pend = fajos(ST.cobSel, false), s = suma(pend);
+  var rec = [];
+  COBS.forEach(function (c) { rec = rec.concat(fajos(c, true)); });
+  rec.sort(function (a, b) { return b.recMs - a.recMs; });
+  var h = barra('', 'Recibir plata') + '<h1 class="gt">Recibir plata</h1><div class="sub">' + esc(new Date().toLocaleDateString('es-AR', {weekday: 'long', day: 'numeric', month: 'long'})) + '</div>';
+  h += '<div class="seg">' + COBS.map(function (c) {
+    var n = fajos(c, false).length;
+    return '<button type="button" data-act="cobsel" data-c="' + esc(c) + '" class="' + (c === ST.cobSel ? 'on' : '') + '">' + esc(c) + (n ? ' · ' + n : '') + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="dark"><div class="t">' + esc(ST.cobSel) + ' tiene para entregar</div><div class="n">' + esc(ambos(s.p, s.u)) + '</div><div class="s">' +
+    (pend.length ? pend.length + (pend.length === 1 ? ' fajo' : ' fajos') : 'Entregó todo') + '</div></div>';
+  if (pend.length) h += '<div class="sec">Fajos</div><div class="pad"><div class="lista">' + pend.map(function (f) { return rowFajo(f, 'ok'); }).join('') + '</div></div>';
+  if (rec.length) h += '<div class="sec">Recibidos hoy</div><div class="pad"><div class="lista">' + rec.map(function (f) { return rowFajo(f, 'des'); }).join('') + '</div></div>';
+  return h;
+}
+function recibirFajo(btn) {
+  var ids = btn.dataset.ids.split(','), row = btn.closest('.row');
+  var p0 = PAGOS.filter(function (p) { return p.id === ids[0]; })[0], tot = {p: 0, u: 0};
+  PAGOS.forEach(function (p) { if (ids.indexOf(p.id) >= 0) { if (p.mon === 'US$') tot.u += p.monto; else tot.p += p.monto; } });
+  btn.disabled = true;
+  row.style.maxHeight = row.offsetHeight + 'px'; row.offsetWidth; row.classList.add('fuera');
+  vib(25);
+  setTimeout(function () {
+    var ms = Date.now();
+    PAGOS.forEach(function (p) { if (ids.indexOf(p.id) >= 0) { p.rec = ROL; p.recMs = ms; } });
+    guardar(); refresh();
+    toast('Recibiste ' + ambos(tot.p, tot.u) + ' · ' + locTxt(p0.loc), function () { marcar(ids, null); });
+  }, 230);
+}
+function marcar(ids, quien) {
+  PAGOS.forEach(function (p) { if (ids.indexOf(p.id) >= 0) { p.rec = quien; p.recMs = quien ? Date.now() : 0; } });
+  guardar(); refresh();
+}
+
+// ===== historial =====
+function rHist() {
+  var ps = PAGOS.filter(function (p) { return rol().cob ? p.cob === ROL : true; }).sort(function (a, b) { return b.ms - a.ms; });
+  var h = barra('', 'Historial') + '<h1 class="gt">Historial</h1><div class="sub">' + (rol().cob ? 'Tus cobros con firma' : 'Todos los cobros con firma') + '</div>';
+  if (!ps.length) return h + '<div class="vacio">Todavía no hay cobros</div>';
+  var dias = [], m = {};
+  ps.forEach(function (p) { var d = diaTxt(p.ms); if (!m[d]) { m[d] = []; dias.push(d); } m[d].push(p); });
+  dias.forEach(function (d) {
+    var c = cobrado(m[d]);
+    h += '<div class="sec"><span>' + esc(d) + '</span><span class="num">' + esc(ambos(c.p, c.u)) + '</span></div><div class="pad"><div class="lista">' +
+      m[d].map(function (p) { return rowPago(p, true); }).join('') + '</div></div>';
+  });
+  return h;
+}
+
+// ===== barra de pestañas y demo =====
+function rTabs() {
+  var pend = rol().cob ? fajos(ROL, false).length : COBS.reduce(function (a, c) { return a + fajos(c, false).length; }, 0);
+  var t = rol().cob ? [['cobrar', 'Cobrar', I.cobrar, 0], ['entregar', 'Entregar', I.entregar, pend], ['hist', 'Historial', I.hist, 0]]
+    : [['cobrar', 'Cobrar', I.cobrar, 0], ['recibir', 'Recibir', I.recibir, pend], ['hist', 'Historial', I.hist, 0]];
+  $('tabbar').innerHTML = t.map(function (x) {
+    return '<button type="button" data-act="tab" data-t="' + x[0] + '" class="' + (ST.tab === x[0] ? 'on' : '') + '">' + x[2] + '<span>' + x[1] + '</span>' + (x[3] ? '<b class="badge">' + x[3] + '</b>' : '') + '</button>';
+  }).join('');
+}
+function rDemo() {
+  $('demo').innerHTML = '<span>Boceto · ver como</span>' + ['Cobrador 1', 'Cobrador 2', 'Stefy'].map(function (r) {
+    return '<button type="button" data-act="rol" data-r="' + r + '" class="' + (ROL === r ? 'on' : '') + '">' + (r === 'Stefy' ? 'Oficina (Stefy)' : r) + '</button>';
+  }).join('') + '<button type="button" class="rs" data-act="reset">Reiniciar</button>';
+}
+
+// ===== aviso con deshacer =====
+var TT;
+function toast(txt, deshacer) {
+  $('toastTx').textContent = txt;
+  var b = $('toastBtn'); b.hidden = !deshacer;
+  b.onclick = function () { if (deshacer) deshacer(); ocultar(); };
+  $('toast').classList.add('show'); clearTimeout(TT); TT = setTimeout(ocultar, 4500);
+}
+function ocultar() { $('toast').classList.remove('show'); }
+
+// ===== eventos =====
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]'); if (!t) return;
+  var a = t.dataset.act, v = cima();
+  if (a === 'rol') { ROL = t.dataset.r; localStorage.setItem(CLAVE + '_rol', ROL); ST.tab = 'cobrar'; resetNav(); }
+  else if (a === 'reset') { localStorage.removeItem(CLAVE); cargar(); ST.tab = 'cobrar'; resetNav(); }
+  else if (a === 'tab') {
+    if (ST.tab === t.dataset.t && !ST.stack.length) { $('root').scrollTo({top: 0, behavior: 'smooth'}); return; }
+    ST.tab = t.dataset.t; resetNav();
+  }
+  else if (a === 'gal') { ST.filtro = 'falta'; push({v: 'gal', g: t.dataset.g}); }
+  else if (a === 'loc') { ST.abierto = ''; push({v: 'loc', g: t.dataset.g, loc: t.dataset.loc}); }
+  else if (a === 'atras') pop();
+  else if (a === 'filtro') { ST.filtro = t.dataset.f; rerenderTop(); }
+  else if (a === 'abrir') { ST.abierto = ST.abierto === t.dataset.id ? '' : t.dataset.id; rerenderTop(); }
+  else if (a === 'cobrar') {
+    var f = falta(v.g, lc(v.g, v.loc));
+    ST.m = ''; ST.mon = f.p < 1 && f.u > 0 ? 'US$' : '$';
+    push({v: 'monto', g: v.g, loc: v.loc});
+  }
+  else if (a === 'mon') { ST.mon = t.dataset.m; ST.m = ''; rerenderTop(); }
+  else if (a === 'kp') {
+    var k = t.dataset.k; vib(6);
+    if (k === 'del') ST.m = ST.m.slice(0, -1);
+    else if ((ST.m + k).length <= 10) ST.m = (ST.m + k).replace(/^0+/, '');
+    updMonto();
+  }
+  else if (a === 'chip') { ST.m = t.dataset.v; vib(6); updMonto(); }
+  else if (a === 'afirma') { if (+ST.m) push({v: 'firma', g: v.g, loc: v.loc}); }
+  else if (a === 'borrar') { CX.clearRect(0, 0, CV.width, CV.height); TRAZOS = 0; $('ph').style.display = ''; updFirma(); }
+  else if (a === 'guardar') guardarPago();
+  else if (a === 'seguir') { if (ST.stack.length > 1) quitar(ST.stack.length - 2); pop(); }
+  else if (a === 'cobsel') { ST.cobSel = t.dataset.c; rerenderTop(); }
+  else if (a === 'ok') recibirFajo(t);
+  else if (a === 'deshacer') { var ids = t.dataset.ids.split(','); marcar(ids, null); toast('Fajo devuelto a pendientes', null); }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'q') { ST.q = e.target.value; $('qres').innerHTML = rCobrarLista(); }
+  if (e.target.id === 'acl') updFirma();
+});
+$('stage').addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('scr')) fixBarra(e.target); }, true);
+
+// deslizar desde el borde izquierdo para volver (como en el celular)
+var SW = null;
+$('stage').addEventListener('touchstart', function (e) {
+  var v = cima(); if (!v || v.v === 'listo') return;
+  var x = e.touches[0].clientX - $('stage').getBoundingClientRect().left;
+  if (x > 22) return;
+  SW = {x0: e.touches[0].clientX, dx: 0, el: topEl()}; SW.el.style.transition = 'none';
+}, {passive: true});
+$('stage').addEventListener('touchmove', function (e) {
+  if (!SW) return;
+  SW.dx = Math.max(0, e.touches[0].clientX - SW.x0);
+  SW.el.style.transform = 'translateX(' + SW.dx + 'px)';
+}, {passive: true});
+$('stage').addEventListener('touchend', function () {
+  if (!SW) return;
+  var s = SW; SW = null; s.el.style.transition = '';
+  if (s.dx > 90) pop(); else s.el.style.transform = '';
+});
+
+function red() { $('sinred').style.display = navigator.onLine ? 'none' : 'block'; }
+window.addEventListener('online', red); window.addEventListener('offline', red);
+
+cargar(); red(); rDemo(); refresh();
+</script>
+</body>
+</html>
