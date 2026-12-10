@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f3f7">
+<title>Vacaciones del equipo · boceto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f2f3f7;--card:#fff;--ink:#18233a;--muted:#6b7389;--line:#e4e7ee;--soft:#eaecf2;--debt:#b3261e;--ok:#1e7a46;--warn:#8a5a00;--warn-soft:#fff4d6;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.wrap{max-width:760px;margin:0 auto;padding:22px 0 calc(110px + var(--sab))}
+.gt{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.015em;margin:0 20px 2px}
+.sub{margin:0 20px 20px;color:var(--muted);font-size:15px}
+.sec{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:26px 20px 10px}
+.card{background:var(--card);border-radius:18px;margin:0 16px;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+
+/* avisos */
+.aviso{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:16px;padding:13px 14px;margin:0 16px 8px}
+.aviso .ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--ink)}
+.aviso.alerta{background:var(--warn-soft)}
+.aviso.alerta .ic{background:#ffe3a3;color:var(--warn)}
+.aviso .t{font-weight:600;font-size:15px;line-height:1.3}
+.aviso .s{font-size:13px;color:var(--muted);margin-top:2px}
+.aviso.alerta .s{color:var(--warn)}
+
+/* afuera hoy */
+.hoy{display:flex;gap:10px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.hoy::-webkit-scrollbar{display:none}
+.pers{flex:none;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 14px 10px 10px}
+.av{flex:none;width:36px;height:36px;border-radius:18px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.pers .n{font-weight:600;font-size:15px}
+.pers .s{font-size:13px;color:var(--muted)}
+.vac0{margin:0 16px;background:var(--card);border-radius:16px;padding:14px;color:var(--muted);font-size:15px}
+
+/* calendario */
+.mesnav{display:flex;align-items:center;gap:4px}
+.mesnav button{width:32px;height:32px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.mesnav span{min-width:120px;text-align:center;font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0}
+.cal{overflow-x:auto;position:relative}
+.cal table{border-collapse:separate;border-spacing:0;font-size:12px}
+.cal th,.cal td{padding:0}
+.cal .nom{position:sticky;left:0;z-index:2;background:var(--card);width:86px;min-width:86px;padding:0 8px 0 14px;font-weight:600;font-size:14px;text-align:left;white-space:nowrap;border-right:1px solid var(--line)}
+.cal thead th{height:40px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);background:var(--card)}
+.cal thead th.d{width:28px;min-width:28px;text-align:center;line-height:1.15}
+.cal thead th.d b{display:block;font-size:13px;color:var(--ink)}
+.cal thead th.fin{color:#a6acbb}.cal thead th.fin b{color:#a6acbb}
+.cal thead th.hoyc b{background:var(--ink);color:#fff;border-radius:9px;width:22px;height:20px;line-height:20px;margin:0 auto}
+.cal tbody td.pista{position:relative;height:40px;border-bottom:1px solid var(--line)}
+.cal tbody tr:last-child td{border-bottom:0}
+.cal .fondo{position:absolute;inset:0;display:flex;pointer-events:none}
+.cal .fondo i{width:28px;flex:none}
+.cal .fondo i.fin{background:#f6f7fa}
+.cal .fondo i.hoyc{background:rgba(24,35,58,.06)}
+.barv{position:absolute;top:7px;height:26px;border-radius:8px;color:#fff;font-size:12px;font-weight:600;padding:0 8px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;z-index:1;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.barv.cl{border-top-left-radius:0;border-bottom-left-radius:0}
+.barv.cr{border-top-right-radius:0;border-bottom-right-radius:0}
+.barv.choca{box-shadow:0 0 0 2px #fff,0 0 0 4px #e0a000}
+
+/* equipo */
+.row{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;background:var(--card)}
+button.row:active{background:var(--soft)}
+.row+.row::before,.det+.row::before{content:"";position:absolute;top:0;left:62px;right:0;border-top:1px solid var(--line)}
+.row .tx{flex:1;min-width:0}
+.row .a{font-weight:600;font-size:16px}
+.row .b{font-size:13px;color:var(--muted);margin-top:2px}
+.row .q{text-align:right;white-space:nowrap}
+.row .q b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.row .q span{font-size:12px;color:var(--muted)}
+.chev{flex:none;color:#b4b9c7;display:flex;transition:transform .2s}
+.row.ab .chev{transform:rotate(90deg)}
+.minib{height:5px;border-radius:3px;background:var(--soft);margin-top:7px;overflow:hidden;max-width:220px}
+.minib i{display:block;height:100%;border-radius:3px}
+.det{background:var(--card);padding:0 14px 14px 62px}
+.det .vv{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:6px;font-size:14px}
+.det .vv b{font-weight:600}
+.det .vv span{color:var(--muted)}
+.det .cfg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 2px;font-size:14px;color:var(--muted)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:32px;height:32px;border-radius:10px;background:var(--soft);font-size:18px;font-weight:700;color:var(--ink)}
+.step b{min-width:28px;text-align:center;color:var(--ink);font-size:16px}
+.det .nada{font-size:14px;color:var(--muted);padding:4px 0 8px}
+
+/* botón flotante */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--sab));z-index:20;height:54px;padding:0 26px;border-radius:27px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(24,35,58,.3)}
+.fab:active{transform:translateX(-50%) scale(.97)}
+
+/* hoja de carga */
+.velo{position:fixed;inset:0;z-index:30;background:rgba(24,35,58,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.velo.on{opacity:1;pointer-events:auto}
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;padding:8px 16px calc(16px + var(--sab));
+  transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.85,.25,1);max-height:92vh;overflow-y:auto}
+.hoja.on{transform:none}
+@media (min-width:700px){.hoja{bottom:50%;border-radius:24px;transform:translateY(60%) scale(.96);opacity:0;transition:transform .25s,opacity .2s}.hoja.on{transform:translateY(50%);opacity:1}}
+.agarre{width:40px;height:5px;border-radius:3px;background:#cdd2dc;margin:0 auto 12px}
+.hoja h2{font-family:var(--display);font-size:24px;margin:0 4px 14px}
+.campo{display:block;background:var(--card);border-radius:14px;padding:9px 14px 6px;margin-bottom:10px}
+.campo>span{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.campo input,.campo select{width:100%;border:0;outline:none;background:none;font:600 17px var(--body);color:var(--ink);padding:4px 0 5px;appearance:none}
+.dos{display:flex;gap:10px}.dos .campo{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:20px;background:var(--soft);font-size:14px;font-weight:600}
+.chip i{width:18px;height:18px;border-radius:9px;display:block}
+.chip.on{background:var(--ink);color:#fff}
+.calc{margin:4px 4px 12px;font-size:15px;font-weight:600;min-height:21px}
+.calc .ok{color:var(--ok)} .calc .rojo{color:var(--debt)}
+.adv{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:10px}
+.btn{width:100%;height:52px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:17px}
+.btn:disabled{opacity:.35}
+.btn.alt{background:none;color:var(--debt);height:44px;margin-top:6px;font-size:15px}
+.demo{background:#fff6dc;color:#6d5200;font-size:12px;font-weight:600;text-align:center;padding:7px 10px}
+.demo button{text-decoration:underline;font-size:12px;color:#6d5200;font-weight:700;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="demo">Boceto con fechas inventadas · solo lo ve Ariel <button type="button" id="reset">Reiniciar</button></div>
+<div class="wrap">
+  <h1 class="gt">Vacaciones</h1>
+  <div class="sub">Equipo Baredes Baires</div>
+  <div id="avisos"></div>
+  <div class="sec"><span>Hoy de vacaciones</span></div>
+  <div id="hoy"></div>
+  <div class="sec"><span>Calendario</span><div class="mesnav"><button type="button" id="mAnt" aria-label="Mes anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="mes"></span><button type="button" id="mSig" aria-label="Mes siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="card cal" id="cal"></div>
+  <div class="sec"><span>Equipo</span></div>
+  <div class="card" id="equipo"></div>
+</div>
+<button type="button" class="fab" id="nuevo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Anotar vacaciones</button>
+<div class="velo" id="velo"></div>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true"></div>
+
+<script>
+// ===== Datos de ejemplo (fechas inventadas) =====
+var GENTE = [
+  ['Stefy', '#3b5bdb', 21], ['Martu', '#d6336c', 14], ['Andrea', '#d98e04', 14], ['Ivo', '#1098ad', 14], ['Menajem', '#7048e8', 14],
+  ['Rodri', '#6c757d', 28], ['Ariel', '#18233a', 28], ['Vani', '#e8590c', 14], ['Gonza', '#9c6b30', 14], ['Uri', '#0b7285', 14], ['David', '#ae3ec9', 14]
+];
+var EJEMPLO = [
+  ['Gonza', '2026-11-30', '2026-12-11', 'Uri', ''],
+  ['Ivo', '2026-12-15', '2026-12-21', 'Menajem', ''],
+  ['Vani', '2026-12-21', '2027-01-03', 'David', ''],
+  ['Stefy', '2027-01-04', '2027-01-20', 'Martu', 'Viaje a la costa'],
+  ['Martu', '2027-01-18', '2027-01-31', 'Stefy', ''],
+  ['Menajem', '2027-01-05', '2027-01-18', 'Ivo', ''],
+  ['Rodri', '2027-01-11', '2027-01-24', 'Ariel', ''],
+  ['Andrea', '2027-02-01', '2027-02-14', 'Martu', ''],
+  ['Uri', '2027-01-25', '2027-02-07', 'Gonza', ''],
+  ['David', '2027-02-08', '2027-02-21', 'Vani', ''],
+  ['Ariel', '2027-02-15', '2027-02-28', 'Rodri', ''],
+  ['Stefy', '2026-10-19', '2026-10-23', 'Martu', 'Semana suelta']
+];
+var CLAVE = 'boceto_vacaciones_v1';
+var VAC, DIAS, MES0, ABIERTO = '', ED = null;
+var INI_TEMP = '2026-10-01', FIN_TEMP = '2027-09-30';
+
+// ===== utilidades =====
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+function d(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function iso(x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function dias(a, b) { return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); }
+function corridos(v) { return dias(d(v.desde), d(v.hasta)) + 1; }
+function fc(s) { var x = d(s); return x.getDate() + '/' + (x.getMonth() + 1); }
+function flarga(s) { return d(s).toLocaleDateString('es-AR', {weekday: 'long', day: 'numeric', month: 'long'}); }
+function hoy() { var x = new Date(); x.setHours(0, 0, 0, 0); return x; }
+function color(n) { return GENTE.filter(function (g) { return g[0] === n; })[0][1]; }
+function cuantos(n) { return DIAS[n]; }
+function usados(n, salvo) { return VAC.filter(function (v) { return v.quien === n && v.id !== salvo && v.desde >= INI_TEMP && v.desde <= FIN_TEMP; }).reduce(function (a, v) { return a + corridos(v); }, 0); }
+function se(a, b) { return a.desde <= b.hasta && b.desde <= a.hasta; }
+function cruce(a, b) { return [a.desde > b.desde ? a.desde : b.desde, a.hasta < b.hasta ? a.hasta : b.hasta]; }
+function enDias(n) { return n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días'; }
+function guardar() { localStorage.setItem(CLAVE, JSON.stringify({vac: VAC, dias: DIAS})); }
+function cargar() {
+  var g = JSON.parse(localStorage.getItem(CLAVE) || 'null');
+  if (g) { VAC = g.vac; DIAS = g.dias; return; }
+  VAC = EJEMPLO.map(function (e, i) { return {id: 'v' + i, quien: e[0], desde: e[1], hasta: e[2], cubre: e[3], nota: e[4]}; });
+  DIAS = {}; GENTE.forEach(function (g) { DIAS[g[0]] = g[2]; });
+  guardar();
+}
+var IC = {
+  avion: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-6-3-2-6 1.5L7 4 5 5l4 6-4.5 1.3L3 11l-1 1 2.5 2.5z"/><path d="M3 21h18"/></svg>',
+  casa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
+  ojo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
+  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'
+};
+
+// ===== avisos =====
+function avisos() {
+  var h0 = hoy(), t = iso(h0), out = [];
+  // conflicto: quien cubre también está de vacaciones (si se cubren entre sí, un solo aviso)
+  var vistos = {};
+  VAC.forEach(function (v) {
+    if (v.hasta < t || !v.cubre) return;
+    VAC.forEach(function (w) {
+      if (w.quien !== v.cubre || !se(v, w)) return;
+      var c = cruce(v, w), mutuo = w.cubre === v.quien, k = [v.quien, w.quien].sort().join('|') + c.join('|');
+      if (mutuo && vistos[k]) return;
+      vistos[k] = 1;
+      out.push({o: 0, k: 'alerta', ic: IC.ojo,
+        t: mutuo ? v.quien + ' y ' + w.quien + ' están afuera a la vez del ' + fc(c[0]) + ' al ' + fc(c[1]) : v.quien + ' queda sin cubrir del ' + fc(c[0]) + ' al ' + fc(c[1]),
+        s: mutuo ? 'Se cubren una a la otra: esos días nadie hace su trabajo' : 'La cubre ' + v.cubre + ', pero esos días ' + v.cubre + ' también está de vacaciones'});
+    });
+  });
+  // se va pronto / vuelve pronto
+  VAC.forEach(function (v) {
+    var a = dias(h0, d(v.desde)), vuelta = new Date(d(v.hasta)); vuelta.setDate(vuelta.getDate() + 1);
+    var b = dias(h0, vuelta);
+    if (a >= 0 && a <= 14) out.push({o: 1 + a, k: '', ic: IC.avion, t: v.quien + ' se va ' + enDias(a), s: fc(v.desde) + ' al ' + fc(v.hasta) + ' · ' + corridos(v) + ' días' + (v.cubre ? ' · la cubre ' + v.cubre : ' · sin reemplazo')});
+    if (a < 0 && b >= 0 && b <= 3) out.push({o: 1 + b, k: '', ic: IC.casa, t: v.quien + ' vuelve ' + enDias(b), s: 'Está de vacaciones hasta el ' + fc(v.hasta)});
+  });
+  out.sort(function (a, b) { return a.o - b.o; });
+  $('avisos').innerHTML = out.length ? out.map(function (x) { return '<div class="aviso ' + x.k + '"><span class="ic">' + x.ic + '</span><div><div class="t">' + esc(x.t) + '</div><div class="s">' + esc(x.s) + '</div></div></div>'; }).join('') : '';
+}
+
+// ===== hoy afuera =====
+function pintarHoy() {
+  var t = iso(hoy()), fuera = VAC.filter(function (v) { return v.desde <= t && t <= v.hasta; });
+  $('hoy').innerHTML = fuera.length ? '<div class="hoy">' + fuera.map(function (v) {
+    return '<div class="pers"><span class="av" style="background:' + color(v.quien) + '">' + esc(v.quien[0]) + '</span><div><div class="n">' + esc(v.quien) + '</div><div class="s">vuelve el ' + fc(iso(new Date(d(v.hasta).getTime() + 864e5))) + (v.cubre ? ' · cubre ' + esc(v.cubre) : '') + '</div></div></div>';
+  }).join('') + '</div>' : '<div class="vac0">Hoy están todos trabajando.</div>';
+}
+
+// ===== calendario =====
+function pintarCal() {
+  var y = MES0.getFullYear(), m = MES0.getMonth(), n = new Date(y, m + 1, 0).getDate(), t = iso(hoy());
+  $('mes').textContent = MES0.toLocaleDateString('es-AR', {month: 'long', year: 'numeric'}).replace(/^./, function (c) { return c.toUpperCase(); });
+  var ini = iso(new Date(y, m, 1)), fin = iso(new Date(y, m, n)), cols = [];
+  for (var i = 1; i <= n; i++) { var x = new Date(y, m, i); cols.push({n: i, ini: 'DLMXJVS'[x.getDay()], fin: x.getDay() === 0 || x.getDay() === 6, hoy: iso(x) === t}); }
+  var fondo = '<div class="fondo">' + cols.map(function (c) { return '<i class="' + (c.fin ? 'fin' : '') + (c.hoy ? ' hoyc' : '') + '"></i>'; }).join('') + '</div>';
+  var choques = {};
+  VAC.forEach(function (v) { VAC.forEach(function (w) { if (v.cubre && w.quien === v.cubre && se(v, w)) choques[v.id] = 1; }); });
+  var h = '<table><thead><tr><th class="nom"></th>' + cols.map(function (c) { return '<th class="d' + (c.fin ? ' fin' : '') + (c.hoy ? ' hoyc' : '') + '">' + c.ini + '<b>' + c.n + '</b></th>'; }).join('') + '</tr></thead><tbody>';
+  GENTE.forEach(function (g) {
+    var bars = VAC.filter(function (v) { return v.quien === g[0] && v.desde <= fin && v.hasta >= ini; }).map(function (v) {
+      var a = v.desde < ini ? 1 : d(v.desde).getDate(), b = v.hasta > fin ? n : d(v.hasta).getDate();
+      var cls = (v.desde < ini ? ' cl' : '') + (v.hasta > fin ? ' cr' : '') + (choques[v.id] ? ' choca' : '');
+      return '<button type="button" class="barv' + cls + '" data-ed="' + v.id + '" style="left:' + ((a - 1) * 28 + 2) + 'px;width:' + ((b - a + 1) * 28 - 4) + 'px;background:' + g[1] + '" title="' + esc(v.quien + ' ' + fc(v.desde) + ' al ' + fc(v.hasta)) + '">' + (v.cubre && b - a >= 4 ? 'cubre ' + esc(v.cubre) : '') + '</button>';
+    }).join('');
+    h += '<tr><td class="nom">' + esc(g[0]) + '</td><td class="pista" colspan="' + n + '">' + fondo + bars + '</td></tr>';
+  });
+  $('cal').innerHTML = h + '</tbody></table>';
+  var hc = $('cal').querySelector('th.hoyc'); $('cal').scrollLeft = hc ? Math.max(0, hc.offsetLeft - 86 - 28 * 2) : 0;
+}
+
+// ===== días por persona =====
+function pintarEquipo() {
+  var t = iso(hoy());
+  $('equipo').innerHTML = GENTE.map(function (g) {
+    var n = g[0], ab = ABIERTO === n;
+    var mias = VAC.filter(function (v) { return v.quien === n; }).sort(function (a, b) { return a.desde < b.desde ? -1 : 1; });
+    var prox = mias.filter(function (v) { return v.hasta >= t; })[0];
+    var h = '<button type="button" class="row' + (ab ? ' ab' : '') + '" data-per="' + esc(n) + '"><span class="av" style="background:' + g[1] + '">' + esc(n[0]) + '</span>' +
+      '<div class="tx"><div class="a">' + esc(n) + '</div><div class="b">' + (prox ? (prox.desde <= t ? 'De vacaciones hasta el ' + fc(prox.hasta) : 'Próximas: ' + fc(prox.desde) + ' al ' + fc(prox.hasta)) : 'Sin vacaciones anotadas') + '</div>' +
+      '</div><span class="chev">' + IC.chev + '</span></button>';
+    if (ab) {
+      h += '<div class="det">' + (mias.length ? mias.map(function (v) {
+        return '<button type="button" class="vv" data-ed="' + v.id + '"><div><b>' + fc(v.desde) + ' al ' + fc(v.hasta) + '</b><br><span>' + corridos(v) + ' días' + (v.cubre ? ' · cubre ' + esc(v.cubre) : '') + (v.nota ? ' · ' + esc(v.nota) : '') + '</span></div>' + IC.chev + '</button>';
+      }).join('') : '<div class="nada">Todavía no tiene vacaciones anotadas.</div>') + '</div>';
+    }
+    return h;
+  }).join('');
+}
+
+function todo() { avisos(); pintarHoy(); pintarCal(); pintarEquipo(); }
+
+// ===== hoja para anotar / editar =====
+function abrirHoja(id) {
+  var v = id ? VAC.filter(function (x) { return x.id === id; })[0] : null;
+  ED = v ? JSON.parse(JSON.stringify(v)) : {id: '', quien: ABIERTO || '', desde: '', hasta: '', cubre: '', nota: ''};
+  var h = '<div class="agarre"></div><h2>' + (v ? 'Vacaciones de ' + esc(v.quien) : 'Anotar vacaciones') + '</h2>';
+  h += '<div class="campo"><span>Quién se va</span><div class="chips" id="hQuien"></div></div>';
+  h += '<div class="dos"><label class="campo"><span>Desde</span><input type="date" id="hDesde" value="' + ED.desde + '"></label><label class="campo"><span>Hasta</span><input type="date" id="hHasta" value="' + ED.hasta + '"></label></div>';
+  h += '<label class="campo"><span>Quién lo cubre</span><select id="hCubre"></select></label>';
+  h += '<label class="campo"><span>Nota</span><input id="hNota" value="' + esc(ED.nota) + '" placeholder="Opcional" autocomplete="off"></label>';
+  h += '<div class="calc" id="hCalc"></div><div id="hAdv"></div>';
+  h += '<button type="button" class="btn" id="hGuardar">' + (v ? 'Guardar cambios' : 'Guardar') + '</button>' + (v ? '<button type="button" class="btn alt" id="hBorrar">Borrar estas vacaciones</button>' : '');
+  $('hoja').innerHTML = h;
+  pintarHoja();
+  $('velo').classList.add('on'); $('hoja').classList.add('on');
+}
+function cerrarHoja() { $('velo').classList.remove('on'); $('hoja').classList.remove('on'); ED = null; }
+function pintarHoja() {
+  $('hQuien').innerHTML = GENTE.map(function (g) { return '<button type="button" class="chip' + (ED.quien === g[0] ? ' on' : '') + '" data-q="' + esc(g[0]) + '"><i style="background:' + g[1] + '"></i>' + esc(g[0]) + '</button>'; }).join('');
+  $('hCubre').innerHTML = '<option value="">Nadie</option>' + GENTE.filter(function (g) { return g[0] !== ED.quien; }).map(function (g) { return '<option' + (ED.cubre === g[0] ? ' selected' : '') + '>' + esc(g[0]) + '</option>'; }).join('');
+  var listo = ED.quien && ED.desde && ED.hasta && ED.hasta >= ED.desde, calc = '', adv = [];
+  if (ED.desde && ED.hasta && ED.hasta < ED.desde) calc = '<span class="rojo">La fecha "hasta" es anterior a "desde"</span>';
+  else if (listo) {
+    var n = corridos(ED), vuelve = new Date(d(ED.hasta).getTime() + 864e5);
+    calc = n + ' días corridos · vuelve el ' + vuelve.toLocaleDateString('es-AR', {weekday: 'long'}) + ' ' + fc(iso(vuelve));
+    VAC.forEach(function (w) {
+      if (w.id === ED.id || !se(ED, w)) return;
+      if (w.quien === ED.quien) adv.push(ED.quien + ' ya tiene vacaciones del ' + fc(w.desde) + ' al ' + fc(w.hasta));
+      else if (ED.cubre && w.quien === ED.cubre) { var c = cruce(ED, w); adv.push(ED.cubre + ' está de vacaciones del ' + fc(c[0]) + ' al ' + fc(c[1]) + ': no puede cubrir esos días'); }
+    });
+    var otros = VAC.filter(function (w) { return w.id !== ED.id && w.quien !== ED.quien && se(ED, w); }).map(function (w) { return w.quien; });
+    if (otros.length >= 2) adv.push('Esos días también están afuera: ' + otros.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '));
+  }
+  $('hCalc').innerHTML = calc;
+  $('hAdv').innerHTML = adv.map(function (a) { return '<div class="adv">' + esc(a) + '</div>'; }).join('');
+  $('hGuardar').disabled = !listo;
+}
+
+// ===== eventos =====
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button'); if (!t) { if (e.target.id === 'velo') cerrarHoja(); return; }
+  if (t.id === 'nuevo') return abrirHoja('');
+  if (t.id === 'reset') { localStorage.removeItem(CLAVE); cargar(); ABIERTO = ''; todo(); return; }
+  if (t.id === 'mAnt' || t.id === 'mSig') { MES0 = new Date(MES0.getFullYear(), MES0.getMonth() + (t.id === 'mAnt' ? -1 : 1), 1); pintarCal(); return; }
+  if (t.dataset.ed) return abrirHoja(t.dataset.ed);
+  if (t.dataset.per) { ABIERTO = ABIERTO === t.dataset.per ? '' : t.dataset.per; pintarEquipo(); return; }
+  if (t.dataset.q) { ED.quien = t.dataset.q; if (ED.cubre === ED.quien) ED.cubre = ''; pintarHoja(); return; }
+  if (t.id === 'hGuardar') {
+    ED.nota = $('hNota').value.trim();
+    if (ED.id) VAC = VAC.map(function (v) { return v.id === ED.id ? ED : v; });
+    else { ED.id = 'v' + Date.now(); VAC.push(ED); }
+    var m = d(ED.desde); MES0 = new Date(m.getFullYear(), m.getMonth(), 1);
+    guardar(); cerrarHoja(); todo(); return;
+  }
+  if (t.id === 'hBorrar') {
+    if (!t.dataset.seguro) { t.dataset.seguro = 1; t.textContent = '¿Seguro? Tocá de nuevo para borrar'; return; }
+    var id = ED.id; VAC = VAC.filter(function (v) { return v.id !== id; }); guardar(); cerrarHoja(); todo(); return;
+  }
+});
+document.addEventListener('change', function (e) {
+  if (!ED) return;
+  if (e.target.id === 'hDesde') { ED.desde = e.target.value; if (!ED.hasta || ED.hasta < ED.desde) { ED.hasta = ''; } pintarHoja(); if (!ED.hasta) $('hHasta').value = ''; }
+  if (e.target.id === 'hHasta') { ED.hasta = e.target.value; pintarHoja(); }
+  if (e.target.id === 'hCubre') { ED.cubre = e.target.value; pintarHoja(); }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ED) cerrarHoja(); });
+
+cargar();
+MES0 = (function () { var h = hoy(); return new Date(h.getFullYear(), h.getMonth(), 1); })();
+todo();
+</script>
+</body>
+</html>
