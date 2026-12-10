@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel lateral · boceto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#1a2440;--muted:#6b7389;--line:#e4e7ee;--soft:#eef0f5;--debt:#b3261e;--ok:#1e7a46;--warn:#8a5a00;--warn-soft:#fbf1dc;
+  --nav:#1a2440;--nav2:#243052;--navtx:#aeb7cc;--navw:252px;--navc:76px;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+svg{display:block}
+
+/* ---------- panel lateral ---------- */
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--navw);background:var(--nav);color:#fff;display:flex;flex-direction:column;z-index:20;transition:width .22s ease;overflow:hidden}
+body.cerr .side{width:var(--navc)}
+.marca{display:flex;align-items:center;gap:12px;height:72px;padding:0 14px 0 18px;flex:none;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{flex:none;width:40px;height:40px;border-radius:11px;background:#fff;color:var(--nav);display:flex;align-items:center;justify-content:center;font:700 16px var(--display);letter-spacing:-.02em}
+.marca .nm{flex:1;min-width:0;white-space:nowrap;line-height:1.2}
+.marca .nm b{display:block;font:700 16px var(--display)}
+.marca .nm span{font-size:12.5px;color:var(--navtx)}
+.plegar{flex:none;width:34px;height:34px;border-radius:9px;color:var(--navtx);display:flex;align-items:center;justify-content:center}
+.plegar:hover{background:var(--nav2);color:#fff}
+.plegar svg{width:20px;height:20px;transition:transform .22s}
+body.cerr .marca{padding:0 18px;justify-content:center}
+body.cerr .marca .logo,body.cerr .marca .nm{display:none}
+body.cerr .plegar svg{transform:scaleX(-1)}
+
+.menu{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 12px;display:flex;flex-direction:column;gap:3px;scrollbar-width:none}
+.grupo{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7d88a3;padding:14px 12px 6px;white-space:nowrap;height:36px}
+body.cerr .grupo{font-size:0;padding:14px 0 6px;height:36px}
+body.cerr .grupo::after{content:'';display:block;height:1px;background:rgba(255,255,255,.1);margin:8px 10px 0}
+.it{position:relative;display:flex;align-items:center;gap:14px;height:46px;padding:0 13px;border-radius:11px;color:var(--navtx);font-weight:600;font-size:15px;white-space:nowrap;text-align:left;width:100%}
+.it:hover{background:var(--nav2);color:#fff}
+.it.on{background:#fff;color:var(--nav)}
+.it .ic{position:relative;flex:none;width:24px;height:24px}
+.it .ic svg{width:24px;height:24px}
+.it .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;transition:opacity .15s}
+.bdg{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#3a4769;color:#fff;font:700 12px/22px var(--body);text-align:center}
+.bdg.urg{background:#d9453b}
+.it.on .bdg{background:var(--nav);color:#fff}
+.it.on .bdg.urg{background:#d9453b}
+body.cerr .it{padding:0;justify-content:center;width:52px;align-self:center}
+body.cerr .it .tx{display:none}
+body.cerr .it>.bdg{position:absolute;top:4px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;font-size:10.5px;line-height:18px;box-shadow:0 0 0 2px var(--nav)}
+body.cerr .it.on>.bdg{box-shadow:0 0 0 2px #fff}
+
+/* nombre al pasar el mouse, con el panel cerrado */
+.tip{position:fixed;z-index:30;left:calc(var(--navc) + 8px);background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:7px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px);transition:opacity .12s,transform .12s;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.tip.on{opacity:1;transform:none}
+
+.pie{flex:none;border-top:1px solid rgba(255,255,255,.08);padding:14px 16px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.yo{flex:none;width:40px;height:40px;border-radius:50%;background:#3d6be0;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.pie .q{min-width:0;line-height:1.25}
+.pie .q b{display:block;font-size:14.5px}
+.pie .q span{font-size:12.5px;color:var(--navtx)}
+body.cerr .pie{justify-content:center;padding:14px 0}
+body.cerr .pie .q{display:none}
+
+/* ---------- contenido (igual que la app, solo corrido) ---------- */
+.cont{margin-left:var(--navw);transition:margin-left .22s ease;min-height:100vh}
+body.cerr .cont{margin-left:var(--navc)}
+.hdr{background:var(--card);border-bottom:1px solid var(--line)}
+.hdr .in,.main{max-width:1640px;margin:0 auto;padding-left:clamp(18px,3vw,40px);padding-right:clamp(18px,3vw,40px)}
+.hdr .in{padding-top:22px;padding-bottom:18px}
+h1{font:700 30px/1.15 var(--display);letter-spacing:-.015em;margin:0}
+.stamp{font-size:13px;color:var(--muted);margin-top:4px}
+.main{padding-top:22px;padding-bottom:60px;display:flex;flex-direction:column;gap:16px}
+
+.back{align-self:flex-start;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.ttl{font:700 26px var(--display);margin:0}
+.who{border-left:3px solid #b9c3dd;padding:2px 0 2px 16px;display:flex;flex-direction:column;gap:7px}
+.who .n{font:600 22px var(--display);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wa{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--body);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px}
+.who .s{color:var(--muted);font-size:14px}
+.pts{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+.pts b{font:700 21px var(--display);color:var(--ink)}
+.cat{border:1.5px solid #c98a00;color:#8a5a00;border-radius:6px;font-weight:700;font-size:12px;padding:0 6px}
+.prom{background:var(--warn-soft);border:1px solid #f0dfb8;border-radius:15px;padding:14px 18px}
+.prom h3{margin:0 0 8px;font-size:15px;color:#9a6a00}
+.prom .r{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ecd9ae;padding-top:9px;font-size:14px;color:#6f5a30}
+.prom .r b{color:var(--ink);font-size:15px;white-space:nowrap}
+.dcard{background:var(--ink);color:#fff;border-radius:16px;padding:20px 22px}
+.dcard .l{font-size:12px;font-weight:700;letter-spacing:.08em;color:#aeb7cc}
+.dcard .v{font:700 36px/1.1 var(--display);margin:4px 0 14px}
+.dcard .rw{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.13);padding:11px 0 3px;font-size:15px}
+.dcard .rw b{font:700 19px var(--display)}
+.acc{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 18px;display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+.acc span{color:var(--muted);font-size:12px}
+.sect{font:700 17px var(--display);margin:8px 0 0}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 16px;font-size:14px}
+.nota small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+
+.fila{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.fila .a b{display:block;font-size:15px}
+.fila .a span{font-size:13px;color:var(--muted)}
+.fila .m{font:700 17px var(--display);color:var(--debt);white-space:nowrap}
+.fila .m.ok{color:var(--ink)}
+.blk{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 2px 0}
+
+/* ---------- celular: barra abajo ---------- */
+.abajo,.mas,.velo{display:none}
+@media (max-width:640px){
+  .side,.tip{display:none}
+  .cont,body.cerr .cont{margin-left:0;padding-bottom:calc(76px + var(--sab))}
+  h1{font-size:26px}
+  .abajo{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:0 2px var(--sab);box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+  .abajo button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 1px 8px;font:600 11px/1.15 var(--body);color:var(--muted)}
+  .abajo .ic{position:relative;isolation:isolate}
+  .abajo .ic::before{content:'';position:absolute;inset:-4px -15px;border-radius:14px;z-index:-1}
+  .abajo .ic svg{width:23px;height:23px}
+  .abajo button.on{color:var(--ink)}
+  .abajo button.on .ic::before{background:var(--soft)}
+  .abajo .bdg{position:absolute;top:-7px;right:-13px;min-width:18px;height:18px;padding:0 5px;font-size:10.5px;line-height:18px;background:var(--ink)}
+  .abajo .bdg.urg{background:var(--debt)}
+  .velo{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.18)}
+  .mas{position:fixed;right:10px;bottom:calc(74px + var(--sab));z-index:22;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;flex-direction:column}
+  .velo.on{display:block}.mas.on{display:flex}
+  .mas button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:11px;font-weight:600;font-size:15px;text-align:left}
+  .mas button.on{background:var(--soft)}
+  .mas svg{width:22px;height:22px}
+}
+</style>
+</head>
+<body>
+
+<aside class="side" id="side">
+  <div class="marca"><div class="logo">BB</div><div class="nm"><b>Baredes Baires</b><span>Administración</span></div>
+    <button class="plegar" id="plegar" aria-label="Achicar el panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.5 4v16"/><path d="M15.5 10l-2 2 2 2"/></svg></button></div>
+  <nav class="menu" id="menu"></nav>
+  <div class="pie"><div class="yo">A</div><div class="q"><b>Ariel</b><span>Datos del 10/12 13:06</span></div></div>
+</aside>
+<div class="tip" id="tip"></div>
+
+<div class="cont">
+  <header class="hdr"><div class="in"><h1 id="tit">Ficha del local</h1><div class="stamp">Datos del 10/12/2026 13:06</div></div></header>
+  <main class="main" id="main"></main>
+</div>
+
+<nav class="abajo" id="abajo"></nav>
+<div class="velo" id="velo"></div>
+<div class="mas" id="mas"></div>
+
+<script>
+const IC = {
+  fichas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V11M19 21V11"/><path d="M4 4h16l1 4a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 21v-5h4v5"/></svg>',
+  notas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  comp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15l2 2 4-4"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17.5" rx="2"/><path d="M9 3.5V2.5h6v1"/><path d="M8.5 15.5c1.2-2.4 2-2.6 2.6-.8.5 1.5 1.2 1.6 2.4-.2.6-.9 1.2-.9 2 0"/><path d="M8.5 9h7"/></svg>',
+  ex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 3.4 1.3"/><path d="M15.5 18h6M18.5 15l3 3-3 3"/></svg>',
+  com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2A2.2 2.2 0 0 0 13 8.2h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-2a2.2 2.2 0 0 1-1.8-1"/><path d="M12 6.2v2M12 16.2v2"/></svg>',
+  vac: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z"/><path d="M12 12v8"/><path d="M12 20a2 2 0 0 1-4 0"/><path d="M12 2v2"/></svg>',
+  mas: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
+};
+// Secciones agrupadas por tema (los grupos son una idea para cuando haya más pestañas)
+const SEC = [
+  {g: 'Cobranza'},
+  {k: 'fichas', t: 'Fichas', tit: 'Ficha del local'},
+  {k: 'notas', t: 'Notas pendientes', corto: 'Notas', tit: 'Notas pendientes', b: 64, urg: 1},
+  {k: 'comp', t: 'Compromisos', tit: 'Compromisos de pago', b: 3},
+  {k: 'plan', t: 'Planillas', tit: 'Planillas de cobro'},
+  {g: 'Deudas'},
+  {k: 'ex', t: 'Ex inquilinos', tit: 'Locales que dejaron deuda'},
+  {k: 'com', t: 'Comisiones', tit: 'Comisiones que faltan cobrar'},
+  {g: 'Equipo'},
+  {k: 'vac', t: 'Vacaciones', tit: 'Vacaciones del equipo'}
+];
+const ITEMS = SEC.filter(s => s.k);
+let ACT = 'fichas';
+const $ = id => document.getElementById(id);
+const bdg = s => s.b ? `<span class="bdg${s.urg ? ' urg' : ''}">${s.b}</span>` : '';
+
+function pintarMenu() {
+  $('menu').innerHTML = SEC.map(s => s.g ? `<div class="grupo">${s.g}</div>` :
+    `<button class="it${s.k === ACT ? ' on' : ''}" data-k="${s.k}" data-t="${s.t}"><span class="ic">${IC[s.k]}</span><span class="tx">${s.t}</span>${bdg(s)}</button>`).join('');
+  const prim = ['fichas', 'notas', 'comp', 'plan'], resto = ITEMS.filter(s => !prim.includes(s.k));
+  $('abajo').innerHTML = prim.map(k => ITEMS.find(s => s.k === k)).map(s =>
+    `<button class="${s.k === ACT ? 'on' : ''}" data-k="${s.k}"><span class="ic">${IC[s.k]}${bdg(s)}</span>${s.corto || s.t}</button>`).join('') +
+    `<button id="bmas" class="${resto.some(s => s.k === ACT) ? 'on' : ''}"><span class="ic">${IC.mas}</span>Más</button>`;
+  $('mas').innerHTML = resto.map(s => `<button class="${s.k === ACT ? 'on' : ''}" data-k="${s.k}">${IC[s.k]}${s.t}</button>`).join('');
+}
+
+const F = (n) => '$ ' + n.toLocaleString('es-AR');
+const CONT = {
+  fichas: () => `<button class="back">← Resumen de la galería</button>
+    <h2 class="ttl">Galería Cleopatra · Local 11</h2>
+    <div class="who"><div class="n">Juan Pérez <span class="wa">11 2345-6789</span></div><div class="s">Alquila desde nov-2026</div>
+      <div class="pts"><b>63</b>/ 100 <span class="cat">C</span> Regular</div></div>
+    <div class="prom"><h3>Pagos prometidos</h3><div class="r"><span>Prometió pagar el viernes 11/12 · lo que le queda de diciembre</span><b>${F(300000)}</b></div></div>
+    <div class="dcard"><div class="l">DEBE EN TOTAL</div><div class="v">${F(1042026)}</div>
+      <div class="rw"><span>Deuda vieja</span><b>${F(131388)}</b></div><div class="rw"><span>Le falta de diciembre</span><b>${F(910638)}</b></div></div>
+    <div class="acc">Cuotas del contrato actual <span>▾</span></div>
+    <div class="acc">Pagos <span>▾</span></div>
+    <h3 class="sect">Notas sobre Juan Pérez</h3>
+    <div class="nota">Hablé con él, dice que el viernes trae lo que falta.<small>Ivo · 9/12 11:20</small></div>`,
+  notas: () => '<div class="blk">Sin nota hace más de 7 días</div>' + ['Acuarela · Local 03', 'La Esquina · Local 17', 'Palm Beach · Local 08', 'Cleopatra · Local 05', 'Paseo Lamarca · Local 22']
+    .map((x, i) => `<div class="fila"><div class="a"><b>${x}</b><span>Debe ${i + 1} cuotas · última nota hace ${8 + i * 3} días</span></div><div class="m">${F(450000 + i * 210000)}</div></div>`).join(''),
+  comp: () => '<div class="blk">Atrasados</div>' + ['La Esquina · Local 23', 'Paseo del Continente · Local 02-04'].map((x, i) => `<div class="fila"><div class="a"><b>${x}</b><span>Prometió pagar el ${3 + i * 4}/12 · no pagó</span></div><div class="m">${F(920000 - i * 300000)}</div></div>`).join('') +
+    '<div class="blk">Próximos días</div>' + ['Cleopatra · Local 02-04', 'El Puente · Local 51-53'].map((x, i) => `<div class="fila"><div class="a"><b>${x}</b><span>Viernes ${11 + i}/12</span></div><div class="m ok">${F(680000 + i * 120000)}</div></div>`).join(''),
+  plan: () => ['01', '02', '03', '04', '05', '06'].map((x, i) => `<div class="fila"><div class="a"><b>Local ${x}</b><span>Inquilino de ejemplo ${i + 1}</span></div><div class="m">${F(1500000 + i * 233000)}</div></div>`).join(''),
+  ex: () => '<div class="dcard"><div class="l">DEUDA TOTAL</div><div class="v">' + F(24184679) + '</div></div>' + ['La Esquina · Local 17', 'Acuarela · Local 08', 'Acuarela · Local 06'].map((x, i) => `<div class="fila"><div class="a"><b>${x}</b><span>Hasta sep-2026 · último pago hace ${53 + i * 20} días</span></div><div class="m">${F(5000000 - i * 1300000)}</div></div>`).join(''),
+  com: () => '<div class="dcard"><div class="l">FALTA COBRAR DE COMISIÓN Y ESCRIBANÍA</div><div class="v">' + F(29923645) + '</div></div>' + ['Paseo del Continente · Local 02-04', 'La Hermandad · Local 04-06', 'Maravillas Concordia · Local 03'].map((x, i) => `<div class="fila"><div class="a"><b>${x}</b><span>Todo vencido</span></div><div class="m">${F(5330000 - i * 1700000)}</div></div>`).join(''),
+  vac: () => '<div class="fila"><div class="a"><b>Ariel se va en 14 días</b><span>24/12 al 28/12 · 5 días</span></div></div><div class="fila"><div class="a"><b>Martu se va en 18 días</b><span>28/12 al 11/1 · 15 días</span></div></div><div class="blk">Hoy de vacaciones</div><div class="fila"><div class="a"><span>Hoy están todos trabajando.</span></div></div>'
+};
+
+function ir(k) {
+  ACT = k; const s = ITEMS.find(x => x.k === k);
+  $('tit').textContent = s.tit; $('main').innerHTML = CONT[k]();
+  cerrarMas(); pintarMenu(); window.scrollTo(0, 0);
+}
+function cerrarMas() { $('mas').classList.remove('on'); $('velo').classList.remove('on'); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (b) return ir(b.dataset.k);
+  if (e.target.closest('#bmas')) { $('mas').classList.toggle('on'); $('velo').classList.toggle('on'); return; }
+  if (e.target.closest('#velo')) cerrarMas();
+});
+
+// abrir / cerrar el panel; se recuerda en cada compu
+const GUARDA = 'boceto_sidebar_cerrado';
+function plegar(cerr, guardar) {
+  document.body.classList.toggle('cerr', cerr);
+  $('plegar').setAttribute('aria-label', cerr ? 'Agrandar el panel' : 'Achicar el panel');
+  if (guardar) try { localStorage.setItem(GUARDA, cerr ? '1' : '0'); } catch (e) {}
+}
+$('plegar').addEventListener('click', () => plegar(!document.body.classList.contains('cerr'), true));
+let guardado = null; try { guardado = localStorage.getItem(GUARDA); } catch (e) {}
+plegar(guardado === null ? innerWidth < 1100 : guardado === '1', false);
+
+// nombre al pasar el mouse con el panel cerrado
+const tip = $('tip');
+$('menu').addEventListener('mouseover', e => {
+  const b = e.target.closest('.it');
+  if (!b || !document.body.classList.contains('cerr')) return tip.classList.remove('on');
+  const r = b.getBoundingClientRect();
+  tip.textContent = b.dataset.t; tip.style.top = (r.top + r.height / 2 - 17) + 'px'; tip.classList.add('on');
+});
+$('menu').addEventListener('mouseleave', () => tip.classList.remove('on'));
+
+ir('fichas');
+</script>
+</body>
+</html>
